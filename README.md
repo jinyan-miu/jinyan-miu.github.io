@@ -1,48 +1,95 @@
-# Jinyan's Notes
+# <img src="docs/public/art/cat.png" alt="" width="36"> Jinyan's Notes
 
-[访问网站](https://jinyan-miu.github.io/) · [查看部署进度](https://github.com/jinyan-miu/jinyan-miu.github.io/actions)
+[访问个人网站](https://jinyan-miu.github.io/) · [知识库](https://jinyan-miu.github.io/knowledge.html) · [论文检索](https://jinyan-miu.github.io/rl-papers/) · [交互项目](https://jinyan-miu.github.io/projects.html) · [全部笔记](https://jinyan-miu.github.io/archive.html)
 
-用 VitePress 整理强化学习、AI Infra 和分布式训练笔记。项目页包括 PPO 裁剪实验室和 KV Cache 显存估算器。初始 9 篇文章和日期为示例，技术笔记内附有论文链接。
+我在这里记录强化学习、AI Infra 和分布式训练的学习过程。从一条回答是怎样变成训练信号的，到一个 80 亿参数的模型怎样分到 64 张卡上，两套手册都用具体算例串起算法、源码和实验。
 
-## 如何更新
+## 学习手册
 
-1. 用 VS Code 打开整个项目。双击 `start.cmd` 可预览，保持命令窗口开启。
-2. 双击 `new-note.cmd` 创建当天的笔记，也可以直接修改 `docs/notes` 里的 Markdown。保存后检查本地预览。
-3. 双击 `publish.cmd`。脚本会同步远端、检查构建并列出将要公开的文件。确认后输入 `Y` 并回车。
-4. 在顶部的部署进度链接中查看 Publish notes 的最新记录。出现绿色对勾后刷新网站。关闭本地预览不影响线上访问。
+两套手册各有 23 篇、4 个浏览器实验。可以按目录逐篇读，也可以直接打开第 20 篇调参数。浏览器实验无需 GPU。
 
-如果用 GitHub 网页编辑文章，提交到 main 分支同样会触发部署。回到本地后先同步再改相同文件。若快进合并失败，先备份自己的改动并检查差异，脚本不会强制覆盖。
+| 手册 | 从哪里开始 | 动手实验 | 离线资料 |
+| --- | --- | --- | --- |
+| [RL Infra 学习手册](https://jinyan-miu.github.io/rl-infra/) | 从[强化学习的最小闭环](https://jinyan-miu.github.io/rl-infra/01-foundations.html)读到[框架选型与对照实验](https://jinyan-miu.github.io/rl-infra/19-comparison.html) | [采样、KV Cache、调度与分池](https://jinyan-miu.github.io/rl-infra/20-labs.html) | [PDF](https://jinyan-miu.github.io/rl-kit/RL-Infra-Guide.pdf) · [资料包](https://jinyan-miu.github.io/rl-kit/RL-Infra-Study-Kit.zip) |
+| [Megatron 大模型训练手册](https://jinyan-miu.github.io/megatron/) | 从[一次训练更新](https://jinyan-miu.github.io/megatron/01-training-loop.html)读到[预训练与后训练的衔接](https://jinyan-miu.github.io/megatron/19-post-training.html) | [进程组、流水线、显存与吞吐](https://jinyan-miu.github.io/megatron/20-experiments.html) | [PDF](https://jinyan-miu.github.io/megatron-kit/Megatron-Training.pdf) · [资料包](https://jinyan-miu.github.io/megatron-kit/Megatron-Training-Kit.zip) |
 
-## 文章格式
+想先试一个小问题，可以在 [PPO 裁剪实验室](https://jinyan-miu.github.io/projects.html#clip) 切换优势的正负，观察裁剪方向如何变化。也可以在 [KV Cache 估算器](https://jinyan-miu.github.io/projects.html#cache) 里改变上下文长度，看看显存需求如何增长。
 
-将 `template.md` 复制到 `docs/notes/`，用简短的英文文件名。两行 `---` 之间填写以下字段。
+## 2025–2026 强化学习论文库
 
-| 字段 | 用途 |
+[打开论文检索](https://jinyan-miu.github.io/rl-papers/) · [阅读路线](https://jinyan-miu.github.io/rl-papers/README.html) · [49 篇中文导读](https://jinyan-miu.github.io/rl-papers/guide.html) · [五组专题对读](https://jinyan-miu.github.io/rl-papers/reading.html) · [收录范围与来源](https://jinyan-miu.github.io/rl-papers/coverage.html)
+
+本版共 **5,495 条题录**，其中 5,378 条来自 21 个会议，另有 117 条期刊补充。检索页默认显示 3,469 条直接相关记录。将「相关性」切换到「全部范围」，即可检索完整题录。收录依据和覆盖程度因会议而异。
+
+- 按题名、作者或编号搜索，结合年份、出处和主题筛选，结果可导出为 CSV。
+- 想看训练系统，可以点「RL Infra」。想在网页和工作簿里定位同一篇论文，可以搜索编号，例如 `R0020`。
+- 下载 [Excel 工作簿](https://jinyan-miu.github.io/rl-papers/RL-Papers.xlsx)、[核心 BibTeX](https://jinyan-miu.github.io/rl-papers/core.bib)、[全库 BibTeX](https://jinyan-miu.github.io/rl-papers/papers.bib)、[JSON](https://jinyan-miu.github.io/rl-papers/papers.json) 或 [完整离线资料包](https://jinyan-miu.github.io/rl-papers/RL-Papers-2025-2026.zip)。
+
+[论文笔记](https://jinyan-miu.github.io/papers.html) 收录单篇阅读笔记。查找题录或筛选作者时，请使用上面的论文检索页。
+
+## 写笔记与发布
+
+网站使用 VitePress 构建，由 GitHub Actions 将 `main` 分支发布到 GitHub Pages。
+
+1. **本地预览**　Windows 下双击 `start.cmd`，保持命令窗口开启。首次运行会安装项目依赖。
+2. **新建或修改**　双击 `new-note.cmd`，脚本会按当天日期在 [docs/notes/](docs/notes/) 创建 Markdown 文件。也可以直接修改已有笔记，保存后查看预览。
+3. **确认发布**　双击 `publish.cmd`。脚本会先同步远端、检查构建，再列出文件改动和待推送的提交。核对无误后输入 `Y` 并回车，其他输入会取消发布并保留本地修改。
+4. **查看结果**　在 [Publish notes 部署记录](https://github.com/jinyan-miu/jinyan-miu.github.io/actions/workflows/pages.yml) 确认最新一次运行成功，再打开网站检查。分享浏览器里的线上文章链接即可。
+
+> 仓库、提交历史和网站均公开。发布前检查正文、图片、附件、压缩包内部路径和文件元数据。请将私人资料、密钥和草稿留在仓库外。未来日期不会隐藏文章。
+
+<details>
+<summary>文章模板、图片与公式</summary>
+
+复制 [template.md](template.md) 到 `docs/notes/`，建议用短英文文件名。文件开头的字段示例如下。
+
+```yaml
+---
+title: "PPO 的裁剪方向"
+summary: "用正负优势各举一个例子，比较裁剪前后的目标值。"
+type: knowledge
+topic: 强化学习
+date: 2026-12-27
+cover: valley
+---
+```
+
+- `type` 可选 `blog`（博客）、`knowledge`（知识库）或 `papers`（论文笔记）。`topic` 可填写新主题。
+- `cover` 可用 `terminal`、`valley`、`midnight`、`dusk`、`alpine`，也可用 [封面目录](docs/public/art/) 中其他 PNG 的文件名，省略扩展名。
+- 正文用二级标题生成目录，用 `$r=1.2$` 写行内公式。图片放在 `docs/public/images/`，文中引用 `![图片说明](/images/example.png)`。
+
+</details>
+
+<details>
+<summary>换电脑开发、只做本地检查</summary>
+
+新电脑上先安装 Node.js 24 与 Git，再运行以下命令克隆仓库并启动本地预览。
+
+```bash
+git clone https://github.com/jinyan-miu/jinyan-miu.github.io.git
+cd jinyan-miu.github.io
+npm ci
+npm run dev
+```
+
+用 `npm run build` 检查构建。也可以运行 `node scripts/publish.mjs --check`，同时检查笔记模板并列出待发布改动，不会上传。
+
+如果在 GitHub 网页上直接提交到 `main`，也会触发部署。回到本地、工作区干净时先运行 `git pull --ff-only`。若无法快进合并，先备份本地修改并核对差异。
+
+</details>
+
+## 内容维护位置
+
+| 修改内容 | 对应文件 |
 | --- | --- |
-| title | 文章标题 |
-| summary | 列表里的一句摘要 |
-| type | blog（博客）、knowledge（知识库）或 papers（论文笔记） |
-| topic | 主题名，可直接增加新主题 |
-| date | 形如 2026-12-27 的日期 |
-| cover | terminal、valley、midnight、dusk、alpine，或 docs/public/art 下自备 PNG 的文件名，省略扩展名 |
+| 署名、站名与简介 | [docs/profile.js](docs/profile.js) |
+| 页面布局、样式与像素插画 | [Layout.vue](docs/.vitepress/theme/Layout.vue)、[style.css](docs/.vitepress/theme/style.css)、[art.mjs](scripts/art.mjs)。运行 `npm run art` 会覆盖同名插画 |
+| 博客、知识库和论文笔记 | [docs/notes/](docs/notes/) |
+| 两套手册的正文与学习路线 | [docs/rl-infra/](docs/rl-infra/) 和 [docs/megatron/](docs/megatron/)，各自的 `index.md` 保存学习路线 |
+| 章节分组、索引与页面 | [collection.js](docs/.vitepress/theme/collection.js)、[entries.data.js](docs/.vitepress/theme/entries.data.js)、[Guide.vue](docs/.vitepress/theme/Guide.vue) |
+| 交互实验与项目 | [GuideLab.vue](docs/.vitepress/theme/GuideLab.vue)、[MegaLab.vue](docs/.vitepress/theme/MegaLab.vue)、[Projects.vue](docs/.vitepress/theme/Projects.vue) |
+| 手册离线阅读页与下载文件 | [docs/public/rl-kit/](docs/public/rl-kit/) 和 [docs/public/megatron-kit/](docs/public/megatron-kit/) |
+| 论文检索页、题录、导读与下载文件 | [docs/public/rl-papers/](docs/public/rl-papers/) |
+| 发布脚本与自动部署 | [scripts/publish.mjs](scripts/publish.mjs) 和 [pages.yml](.github/workflows/pages.yml) |
 
-正文从第二行分隔符之后开始。用二级标题生成目录，用 `$r=1.2$` 写行内公式。图片放到 `docs/public/images/`，在文章里引用 `![说明](/images/example.png)`。
-
-所有源码和提交历史均公开。请把私人资料、密码和未完成的草稿放在项目以外。未来日期不会隐藏文章。
-
-## 主要文件
-
-- `docs/profile.js` 控制署名、站名、简介和关于页。
-- `docs/.vitepress/theme/` 里的 Layout.vue、Projects.vue 和 style.css 控制网站布局、互动项目和样式。
-- `scripts/art.mjs` 生成像素插画，运行 `npm run art` 会覆盖对应文件。
-- `.github/workflows/pages.yml` 负责在 main 分支收到提交后自动构建和发布。
-
-## RL Infra 学习手册
-
-[在线目录](https://jinyan-miu.github.io/rl-infra/) 收录 23 篇文章。[第 20 篇](https://jinyan-miu.github.io/rl-infra/20-labs.html) 可直接操作四个实验。
-
-- 网站正文放在 `docs/rl-infra/`，第 01 至 23 篇按文件名和 `chapter` 字段排序，学习路线在 `index.md`。
-- 分组和目录在 `docs/.vitepress/theme/collection.js`、`Guide.vue`。实验界面在 `GuideLab.vue`，计算逻辑在 `docs/rl-infra/lab-core.js`。
-- `docs/public/rl-kit/` 里的 PDF、离线阅读页、实验脚本和 ZIP 是原手册的发布快照。修改网页正文后，这些下载文件需要单独更新。
-
-在另一台电脑开发时，安装 Node.js 24 与 Git，克隆仓库，运行 `npm ci` 和 `npm run dev`。完整检查用 `npm run build`。发布脚本只面向该个人站的 main 分支。
+**更新资料时请同步检查下载版。** 修改手册正文后，PDF、离线阅读页和 ZIP 需要单独更新。论文检索页也内嵌了一份题录数据，更新 `papers.json` 时要同步更新检索页、Excel、BibTeX、资料包及相关统计。
