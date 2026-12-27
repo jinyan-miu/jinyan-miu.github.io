@@ -1,11 +1,12 @@
 <script setup>
 import { computed, onMounted, onUnmounted, ref, watch } from 'vue'
 import { useData, useRoute, withBase } from 'vitepress'
-import { Search, Sun, Moon, Menu, X, BookOpen, CalendarDays, FolderOpen, History, SquareTerminal, PanelLeft, Hash } from 'lucide-vue-next'
+import { Search, Sun, Moon, Menu, X, BookOpen, CalendarDays, FolderOpen, History, SquareTerminal, PanelLeft, Hash, ArrowDown, Terminal } from 'lucide-vue-next'
 import { profile } from '../../profile'
 import { entries, topics, link, sections, topicURL, manuals, numberLabel } from './collection'
 import { data as papers } from './papers.data.js'
 import HomeResources from './HomeResources.vue'
+import CatLab from './CatLab.vue'
 import Guide from './Guide.vue'
 import Find from './Find.vue'
 import Projects from './Projects.vue'
@@ -17,6 +18,11 @@ const book = computed(()=>manuals.find(m=>fm.value.chapter ? m.topic===fm.value.
 const active = computed(()=> book.value?.type || fm.value.type || view.value)
 const filter = ref('')
 const mobile = ref(false)
+const still = ref(false)
+function toggleMotion(){
+  still.value = !still.value
+  try { localStorage.setItem('notes-reduce-motion', still.value?'1':'0') } catch {}
+}
 const finder = ref(null)
 const topic = ref('')
 const matches = computed(()=>entries.filter(e=>
@@ -38,7 +44,12 @@ function keydown(event) {
     event.preventDefault(); mobile.value=false; finder.value?.open()
   }
 }
-onMounted(()=>{touchRoute();window.addEventListener('keydown',keydown);window.addEventListener('popstate',touchRoute)})
+onMounted(()=>{
+  touchRoute()
+  try { still.value = localStorage.getItem('notes-reduce-motion') === '1' } catch {}
+  window.addEventListener('keydown',keydown)
+  window.addEventListener('popstate',touchRoute)
+})
 onUnmounted(()=>{window.removeEventListener('keydown',keydown);window.removeEventListener('popstate',touchRoute)})
 const displayDate = date=>String(date).replaceAll('-','.')
 const navLink = key =>withBase(link(key))
@@ -52,6 +63,7 @@ const heading = computed(()=>home.value?'最近笔记':archive.value?(topic.valu
 <template>
   <a class="skip" href="#main">跳至正文</a>
   <header class="header">
+    <div class="read-progress" v-if="view==='article'" aria-hidden="true"></div>
     <div class="wrap navwrap">
       <a class="brand" :href="navLink('home')"><img :src="art('cat')" alt="">{{profile.site}}</a>
       <nav :class="{opened:mobile}" aria-label="主导航">
@@ -64,17 +76,18 @@ const heading = computed(()=>home.value?'最近笔记':archive.value?(topic.valu
       </div>
     </div>
   </header>
-  <main class="wrap" id="main" @click="mobile=false">
+  <main class="wrap" :class="{still}" id="main" @click="mobile=false">
     <section v-if="home" class="hero">
       <div class="hero-copy">
-        <h1>你好，我是 {{profile.name}}<span class="period">.</span></h1>
+        <div class="prompt" aria-hidden="true"><Terminal :size="18"/>AI INFRA<span>/</span>LEARNING LOG<i></i></div>
+        <h1>你好，我是 <span class="name">{{profile.name}}</span><span class="period">.</span></h1>
         <p>{{profile.intro}}</p>
         <div class="actions">
-          <a class="btn primary" href="#resources"><BookOpen/>学习专题</a>
+          <a class="btn primary" href="#resources">探索专题<ArrowDown/></a>
           <a class="btn" :href="withBase('/rl-papers/')" target="_blank" rel="noopener"><Search/>论文检索</a>
         </div>
       </div>
-      <img class="scene" :src="art(isDark?'night':'ridge')" width="656" height="312" fetchpriority="high" alt="戴橙色围巾的黑猫坐在山脊上，望着夕阳和雪山">
+      <CatLab :still="still" @motion="toggleMotion"/>
     </section>
     <HomeResources v-if="home"/>
     <div v-if="home || archive || ['knowledge','papers','blog'].includes(view)" class="layout" :class="{landing:home}">

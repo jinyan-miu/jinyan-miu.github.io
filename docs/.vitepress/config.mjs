@@ -9,7 +9,7 @@ export default defineConfig({
   base,
   outDir: '../dist',
   head: [['link', { rel:'icon', href:base+'art/cat.png' }]],
-  appearance: { initialValue: 'light' },
+  appearance: { initialValue: 'dark' },
   markdown: { math: true, headers: true },
   lastUpdated: false,
   vue: { template: { compilerOptions: { isCustomElement: t => t.startsWith('mjx-') } } }

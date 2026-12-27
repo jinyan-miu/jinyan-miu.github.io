@@ -3,6 +3,7 @@ import { computed } from 'vue'
 import { useData, withBase } from 'vitepress'
 import { Library, BookOpen, FileText, Download, FlaskConical, List, BookOpenText } from 'lucide-vue-next'
 import { numberLabel } from './collection'
+import TopicArt from './TopicArt.vue'
 
 const {manual}=defineProps({manual:{type:Object,required:true}})
 const {chapters,parts}=manual
@@ -28,7 +29,7 @@ const reader=withBase(manual.kit+'reader.html')
           <a class="btn" :href="withBase(chapters[19].url)"><FlaskConical/>动手实验</a>
         </div>
       </div>
-      <img :src="withBase('/art/'+manual.cover+'.png')" alt="" width="288" height="180">
+      <div class="visual guide-art" :class="manual.type"><TopicArt :kind="manual.type"/></div>
     </header>
     <div class="layout reading">
       <article class="guide-main">
@@ -89,7 +90,7 @@ const reader=withBase(manual.kit+'reader.html')
 
 <style scoped>
 .guide-intro{display:flex;justify-content:space-between;gap:3rem;align-items:center;padding:3.25rem 0;border-bottom:1px solid var(--line)}
-.guide-intro img{width:30%;height:auto;image-rendering:pixelated;border-radius:13px}
+.guide-art{width:35%;aspect-ratio:2.35;border-radius:16px;flex-shrink:0}
 .guide-tag,.crumb .back{display:flex;align-items:center;gap:.55rem;color:var(--hot);font-size:.95rem;margin:0 0 .8rem}
 .guide-intro h1{font-size:clamp(1.85rem,4vw,2.8rem)}
 .guide-intro p,#plan>p,.sub{max-width:40rem;color:var(--body);font-size:1.0625rem;line-height:1.9;margin:1rem 0 1.4rem}
@@ -123,7 +124,7 @@ const reader=withBase(manual.kit+'reader.html')
   .guide-home .layout{padding-top:1.3rem}
 }
 @media(max-width:660px){
-  .guide-intro img{display:none}
+  .guide-art{display:none}
   .guide-intro p{font-size:1rem}
   .lesson{grid-template-columns:1.75rem 1fr}
   .pager{gap:.6rem}
