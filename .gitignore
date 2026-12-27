@@ -1,0 +1,16 @@
+node_modules/
+dist/
+docs/.vitepress/cache/
+docs/.vitepress/.temp/
+.sites-runtime/
+.DS_Store
+*.log
+.env*
+*.pem
+*.key
+*.pfx
+*.p12
+.vscode/
+.idea/
+drafts/
+docs/.vitepress/dist/
