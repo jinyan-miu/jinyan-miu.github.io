@@ -84,7 +84,8 @@ const heading = computed(()=>home.value?'最近笔记':archive.value?(topic.valu
         <p>{{profile.intro}}</p>
         <div class="actions">
           <a class="btn primary" href="#resources">探索专题<ArrowDown/></a>
-          <a class="btn" :href="withBase('/rl-papers/')" target="_blank" rel="noopener"><Search/>论文检索</a>
+          <a class="btn" :href="withBase('/rl-papers/')" target="_blank" rel="noopener" aria-label="强化学习论文检索"><Search/>RL 论文</a>
+          <a class="btn" :href="withBase('/embodied-papers/')" target="_blank" rel="noopener" aria-label="具身智能论文检索"><Search/>具身论文</a>
         </div>
       </div>
       <CatLab :still="still" @motion="toggleMotion"/>
@@ -113,6 +114,9 @@ const heading = computed(()=>home.value?'最近笔记':archive.value?(topic.valu
         <a v-if="view==='papers'" class="manual-banner" :href="withBase('/rl-papers/')" target="_blank" rel="noopener">
           <Search :size="18"/><strong>强化学习论文库 · 2025–2026</strong><span>检索论文 ↗</span>
         </a>
+        <a v-if="view==='papers'" class="manual-banner" :href="withBase('/embodied-papers/')" target="_blank" rel="noopener">
+          <Search :size="18"/><strong>具身智能论文库 · 2025–2026</strong><span>检索论文 ↗</span>
+        </a>
         <a class="entry" v-for="e in (home?latestNotes:matches)" :key="e.url" :href="withBase(e.url)">
           <img :src="art(e.cover||'valley')" width="144" height="90" alt="" loading="lazy">
           <div>
@@ -127,7 +131,8 @@ const heading = computed(()=>home.value?'最近笔记':archive.value?(topic.valu
       <aside class="rail">
         <section class="side">
           <h2><FolderOpen/>主题分类</h2>
-          <a v-if="!home" :href="withBase('/rl-papers/')" target="_blank" rel="noopener"><Search style="color:var(--hot)"/>强化学习论文检索<span>{{papers.total}}</span></a>
+          <a v-if="!home" :href="withBase('/rl-papers/')" target="_blank" rel="noopener"><Search style="color:var(--hot)"/>强化学习论文检索<span>{{papers['rl-papers'].total}}</span></a>
+          <a v-if="!home" :href="withBase('/embodied-papers/')" target="_blank" rel="noopener"><Search style="color:var(--hot)"/>具身智能论文检索<span>{{papers['embodied-papers'].total}}</span></a>
           <a v-for="t in topics" :key="t.name" :href="withBase(topicURL(t.name))" :class="{selected:t.name===topic}" @click="topic=t.name;filter=''">
             <component :is="t.icon" :style="{color:t.color}"/>{{t.name}}<span>{{t.count}}</span>
           </a>

@@ -50,6 +50,39 @@ const lines = [[0,1],[0,3],[0,4],[0,6],[1,2],[1,5],[1,6],[1,3],[2,5],[2,7],[2,3]
         </g>
       </g>
     </g>
+    <g v-else-if="kind==='embodied'">
+      <defs>
+        <linearGradient id="arm" x2=".25" y2="1">
+          <stop stop-color="#edfcff"/><stop offset="1" stop-color="#66b7ff"/>
+        </linearGradient>
+        <g id="joint">
+          <circle r="14" stroke="#a4deff" stroke-width="2" fill="#133463"/>
+          <circle r="8" fill="#488df1"/><circle r="4" fill="#b4f8ff"/>
+        </g>
+      </defs>
+      <g stroke="#419bea" stroke-width="1.5" opacity=".7">
+        <path d="M8 55H87L132 100H153M0 79H84L122 117M420 93H339L307 125H283M420 72H333L314 91H295"/>
+        <path d="M84 131H346M104 138H319M96 66A115 107 0 0 1 320 90" stroke-dasharray="3 9"/>
+        <circle v-for="[x,y] in [[87,55],[84,79],[339,93],[333,72],[110,131],[295,91]]" :key="x" :cx="x" :cy="y" r="3" fill="#85dbff" class="shine"/>
+      </g>
+      <ellipse cx="182" cy="130" rx="53" ry="6" fill="#4086ed" opacity=".36"/>
+      <path d="M149 126V119L157 113H207L215 119V126Z" fill="url(#arm)"/>
+      <path d="M160 113L168 93H196L204 113Z" stroke="#7cc6ff" stroke-width="2" fill="#185094"/>
+      <path d="M182 95L151 49L210 30L257 62" stroke="#183767" stroke-width="27"/>
+      <path d="M182 95L151 49L210 30L257 62" stroke="url(#arm)" stroke-width="21"/>
+      <path d="M167 71L170 76 M170 43L192 36 M227 42L242 52" stroke="#316dc4" stroke-width="6"/>
+      <use href="#joint" x="182" y="96"/><use href="#joint" x="151" y="49"/><use href="#joint" x="210" y="30"/>
+      <g class="claw">
+        <path d="M257 64V78M244 78H270" stroke="url(#arm)" stroke-width="12"/>
+        <path d="M241 82L232 95L237 104M273 82L282 95L277 104" stroke="#96dcff" stroke-width="5"/>
+        <use href="#joint" transform="translate(257 62) scale(.8)"/>
+      </g>
+      <g stroke="#7cffff" stroke-width="1.6" class="sample">
+        <path d="M257 93L272 101V118L257 126L242 118V101Z" fill="#0d718e"/>
+        <path d="M242 101L257 109L272 101L257 93Z" fill="#52dad7"/>
+        <path d="M257 109V126"/>
+      </g>
+    </g>
     <g v-else>
       <defs>
         <linearGradient id="paper-sheet" x2=".5" y2="1">
@@ -86,6 +119,8 @@ const lines = [[0,1],[0,3],[0,4],[0,6],[1,2],[1,5],[1,6],[1,3],[2,5],[2,7],[2,3]
 .artwork{display:block;width:100%;height:100%;color:var(--tint)}
 .shine{animation:glimmer 3.5s ease-in-out infinite}
 .sweep{animation:signal 8s linear infinite}
+.sample,.claw{transition:transform .4s ease}
+a:hover .sample,a:hover .claw{transform:translateY(-6px)}
 .chip,.page,.lens,.signal{transition:transform .55s cubic-bezier(.22,.8,.24,1)}
 .back{transform:translateX(-18px) rotate(-17deg)}
 .middle{transform:translateX(-9px) rotate(-5deg)}

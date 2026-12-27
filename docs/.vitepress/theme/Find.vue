@@ -7,13 +7,14 @@ const dialog=ref(null), input=ref(null), query=ref(''), index=ref(0)
 const router=useRouter()
 const tools=[
   {title:'强化学习论文检索 · 2025–2026', search:'论文库 强化学习论文检索 论文地图 论文搜索 2025 2026 论文导读 rl papers bibtex excel',type:'papers',url:'/rl-papers/',standalone:true},
+  {title:'具身智能论文检索 · 2025–2026', search:'具身智能论文库 具身智能论文检索 具身论文库 具身论文检索 机器人 机械臂 灵巧手 触觉 导航 世界模型 强化学习 vla embodied ai robotics 2025 2026 论文导读 论文搜索 papers bibtex csv',type:'papers',url:'/embodied-papers/',standalone:true},
   {title:'PPO 裁剪实验室', search:'ppo clip 裁剪实验室 概率比 优势',type:'projects',url:'/projects.html#clip'},
   {title:'KV Cache 估算器', search:'kv cache 显存 估算器 gqa',type:'projects',url:'/projects.html#cache'}
 ]
 const results=computed(()=>{
   const q=query.value.trim().toLowerCase()
   if(!q) return recent.slice(0,5)
-  return [...manuals,...entries,...tools].filter(e=>q.split(/\s+/).every(k=>(e.search+sections[e.type]).includes(k)))
+  return [...manuals,...tools,...entries].filter(e=>q.split(/\s+/).every(k=>(e.search+sections[e.type]).includes(k)))
     .sort((a,b)=>Number(b.title.toLowerCase().includes(q))-Number(a.title.toLowerCase().includes(q)))
 })
 function move(step){

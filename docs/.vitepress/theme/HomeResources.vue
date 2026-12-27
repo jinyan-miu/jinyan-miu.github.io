@@ -17,19 +17,32 @@ const books = [...manuals].reverse().map(book => ({
     { text:'资料包', icon:Download, href:book.kit+book.zip, download:true }
   ]
 }))
-const library = {
+const libraries = [{
   title: '强化学习论文库',
   href: '/rl-papers/',
   kind: 'papers',
   newTab: true,
-  meta: papers.total + ' 条题录 · ' + papers.guides + ' 篇中文导读',
   summary: '按作者、会议和主题检索 2025–2026 年的论文，或从五组专题对读开始。',
   links: [
     { text:'中文导读', icon:BookOpen, href:'/rl-papers/guide.html', newTab:true },
     { text:'Excel', icon:Table2, href:'/rl-papers/RL-Papers.xlsx', download:true },
     { text:'资料包', icon:Download, href:'/rl-papers/RL-Papers-2025-2026.zip', download:true }
   ]
-}
+}, {
+  title: '具身智能论文库',
+  href: '/embodied-papers/',
+  kind: 'embodied',
+  newTab: true,
+  summary: '从 8 条路线入手，读机器人控制、VLA 和世界模型方向的论文。',
+  links: [
+    { text:'中文导读', icon:BookOpen, href:'/embodied-papers/guide.html', newTab:true },
+    { text:'CSV', icon:Table2, href:'/embodied-papers/papers.csv', download:true },
+    { text:'资料包', icon:Download, href:'/embodied-papers/Embodied-Papers-2025-2026.zip', download:true }
+  ]
+}].map(item => {
+  const stats = papers[item.href.split('/')[1]]
+  return { ...item, meta: stats.total + ' 条题录 · ' + stats.guides + ' 篇中文导读' }
+})
 </script>
 
 <template>
@@ -39,7 +52,7 @@ const library = {
       <a class="more" :href="withBase(link('projects'))">交互项目 <ArrowRight :size="16"/></a>
     </div>
     <div class="resources">
-      <article v-for="item in [...books, library]" :key="item.href" :class="item.kind">
+      <article v-for="item in [...books, ...libraries]" :key="item.href" :class="item.kind">
         <a class="overview" :href="withBase(item.href)" :target="item.newTab?'_blank':undefined" rel="noopener">
           <div class="visual"><TopicArt :kind="item.kind"/></div>
           <div class="info">
@@ -63,7 +76,7 @@ const library = {
 <style scoped>
 #resources{padding-top:1.5rem;position:relative}
 .more,.shortcuts a{display:inline-flex;align-items:center;gap:.4rem}
-.resources{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:clamp(1rem,1.8vw,1.55rem);margin-top:1.2rem}
+.resources{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:clamp(1rem,1.35vw,1.25rem);margin-top:1.2rem}
 article{display:flex;flex-direction:column;border:1px solid var(--line-strong);border-radius:18px;overflow:hidden;background:var(--surface);transition:transform .25s,border-color .25s,box-shadow .25s}
 .overview{flex:1}
 .overview:focus-visible{outline-offset:-3px}
@@ -85,13 +98,23 @@ article:hover,article:focus-within{transform:translateY(-4px);border-color:color
   .info{padding-block:.86rem}
   .shortcuts{padding:.1rem 0}
 }
-@media(max-width:1060px){
+@media(min-width:1161px){
+  .visual{height:114px}
+  .shortcuts{margin:0 .88rem}
+  .info{padding:1rem 1rem .9rem}
+  h3{font-size:1.085rem}
+  .shortcuts a{font-size:.83rem;gap:.24rem}
+  .info span{font-size:.81rem}
+  .info p{font-size:.9rem}
+}
+@media(max-width:1160px){
+  .resources{grid-template-columns:repeat(2,minmax(0,1fr))}
   .info{padding:1rem}
   .shortcuts{margin:0 1rem}
   .shortcuts a{font-size:.84rem;gap:.24rem}
   h3{font-size:1.05rem}
 }
-@media(max-width:900px){
+@media(max-width:800px){
   .resources{grid-template-columns:minmax(0,1fr)}
   .overview{display:flex;gap:1rem;align-items:center;padding:1rem}
   .visual{width:31%;height:auto;aspect-ratio:1.9;border-radius:11px}

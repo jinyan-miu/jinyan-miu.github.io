@@ -76,6 +76,9 @@ h1{line-height:1.35;letter-spacing:-.035em;font-size:2.125rem}
 .guide{--key:var(--hot)}
 .megatron{--key:var(--violet)}
 .papers{--key:var(--apricot)}
+.embodied{--key:#1468b5}
+.dark .embodied{--key:#75c8ff}
+.embodied .visual{--field:#0a2341;--glow:#256cef57;--tint:#65c3ff}
 .megatron .visual,.visual.megatron{--field:#191a40;--glow:#765dff55;--tint:#9d93ff}
 .papers .visual,.visual.papers{--field:#321e2d;--glow:#f5764640;--tint:#ffad6e}
 @supports (animation-timeline:scroll()){
@@ -250,4 +253,16 @@ dialog::backdrop{background:rgba(15,21,32,.45);backdrop-filter:blur(3px)}
   .experiment h2{font-size:1.01rem}
 }
 .still *,.still *::before,.still *::after{animation:none!important;transition:none!important}
+.hero .btn{white-space:nowrap}
+@media(max-width:1050px){
+  .hero .actions{gap:8px}
+  .hero .btn{padding-inline:clamp(.5rem,1.2vw,.85rem);font-size:.9rem;gap:.3rem}
+}
+@media(max-width:820px){
+  .hero .actions .btn:not(.primary) svg{display:none}
+}
+@media(max-width:370px){
+  .hero .btn{padding-inline:.38rem;font-size:.84rem}
+  .hero .btn svg{display:none}
+}
 @media(prefers-reduced-motion:reduce){*,*::before,*::after{transition:none!important;animation:none!important;scroll-behavior:auto!important}.read-progress{display:none}}

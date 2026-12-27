@@ -1,0 +1,164 @@
+<!DOCTYPE html><html lang="zh-CN"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>具身智能 · 8 条阅读路线</title><link rel="stylesheet" href="../rl-papers/reading-theme.css"><link rel="stylesheet" href="embodied.css"><script src="../rl-papers/reading-theme.js"></script></head><body class="reading"><nav class="downloads" aria-label="论文库导航"><a href="../">← 个人主页</a><a href="index.html">具身检索</a><a href="README.html">总览与统计</a><a href="coverage.html">收录口径</a><a href="../rl-papers/">强化学习论文库</a><a href="papers.csv" download>完整 CSV</a><a href="papers.bib" download>BibTeX</a><a href="Embodied-Papers-2025-2026.zip" download>离线资料包 ↓</a></nav><main><h1 id="具身智能-8-条阅读路线">具身智能 · 8 条阅读路线</h1>
+<p><a href="README.html">返回总目录</a>　/　<a href="index.html">在线检索</a>　/　<a href="recommended.csv">48 篇题录</a></p>
+<p>48 篇导读按学习问题串联。每篇附原文入口与一个阅读问题，便于定位方法、对照和边界。其余条目按题名索引，未逐篇精读。</p>
+<p><strong>从 RL Infra 切入</strong>　先读第 3 组，再读第 4、5 组。画出一轮训练中环境步进、图像回传、策略推理、奖励与参数更新的时间线。评测时分别记下模拟器每秒帧数、每小时有效轨迹、达标所需 GPU 时和真实任务成功率。</p>
+<h2 id="01-通用策略如何跨机器人和场景迁移">01　通用策略如何跨机器人和场景迁移</h2>
+<p>先看动作怎样生成，再看哪些数据帮助策略跨场景泛化。最后把任务指令、机器人本体与环境变化拆成三列，记录每篇究竟改变了哪一个变量。</p>
+<h3 id="E0001-π₀-A-Vision-Language-Action-Flow-Model-for-General-Robot-Control">E0001　<a href="https://www.roboticsproceedings.org/rss21/p010.html">π₀: A Vision-Language-Action Flow Model for General Robot Control</a></h3>
+<p>RSS 2025　·　Kevin Black, Noah Brown, Danny Driess 等　·　<a href="https://www.roboticsproceedings.org/rss21/p010.pdf">PDF</a></p>
+<p>π₀ 把流匹配用于通用机器人控制。顺着一帧图像和一句指令，追到连续动作块的生成，哪些环节决定控制频率？</p>
+<h3 id="E0002-π0-5-a-Vision-Language-Action-Model-with-Open-World-Generalization">E0002　<a href="https://proceedings.mlr.press/v305/black25a.html">π0.5: a Vision-Language-Action Model with Open-World Generalization</a></h3>
+<p>CoRL 2025　·　Kevin Black, Noah Brown, James Darpinian 等　·　<a href="https://raw.githubusercontent.com/mlresearch/v305/main/assets/black25a/black25a.pdf">PDF</a></p>
+<p>π0.5 把多机器人数据、网络数据与语义子任务预测放在一起。未见环境里的成功依赖哪类训练信号？</p>
+<h3 id="E0003-π-₀-₆-a-VLA-That-Learns-From-Experience">E0003　<a href="https://www.roboticsproceedings.org/rss22/p087.html">π*₀.₆: a VLA That Learns From Experience</a></h3>
+<p>RSS 2026　·　Ali Amin, Raichelle Aniceto, Ashwin Balakrishna 等　·　<a href="https://www.roboticsproceedings.org/rss22/p087.pdf">PDF</a></p>
+<p>π*₀.₆ 的 RECAP 将示范、自主尝试和在线纠正结合。比较价值估计和优势条件分别在训练与部署阶段做什么。</p>
+<h3 id="E0004-π0-7-a-Steerable-Generalist-Robotic-Foundation-Model-with-Emergent-Capabilities">E0004　<a href="https://openreview.net/forum?id=5XKFwWrW0v">π0.7: a Steerable Generalist Robotic Foundation Model with Emergent Capabilities</a></h3>
+<p>CoRL 2026　·　Bo Ai, Ali Amin, Raichelle Aniceto 等　·　<a href="https://openreview.net/pdf?id=5XKFwWrW0v">PDF</a></p>
+<p>把可控性和泛化性分开测试。在同一个场景修改用户偏好，和换到新场景执行相同指令，结果有何不同？</p>
+<h3 id="E0005-SpatialVLA-Exploring-Spatial-Representations-for-Visual-Language-Action-Models">E0005　<a href="https://www.roboticsproceedings.org/rss21/p011.html">SpatialVLA: Exploring Spatial Representations for Visual-Language-Action Models</a></h3>
+<p>RSS 2025　·　Delin Qu, Haoming Song, Qizhi Chen 等　·　<a href="https://www.roboticsproceedings.org/rss21/p011.pdf">PDF</a></p>
+<p>对照 π₀，检查模型如何表达三维空间。相机位置变化时，动作表示和视觉表示各要承担什么？</p>
+<h3 id="E0006-X-VLA-Soft-Prompted-Transformer-as-Scalable-Cross-Embodiment-Vision-Language-Action-Model">E0006　<a href="https://openreview.net/forum?id=kt51kZH4aG">X-VLA: Soft-Prompted Transformer as Scalable Cross-Embodiment Vision-Language-Action Model</a></h3>
+<p>ICLR 2026　·　Jinliang Zheng, Jianxiong Li, Zhihao Wang 等　·　<a href="https://openreview.net/pdf?id=kt51kZH4aG">PDF</a></p>
+<p>把不同机器人看成不同数据域。软提示携带哪些本体信息，哪些参数能跨机器人共享？</p>
+<h2 id="02-动作如何表示-生成和加速">02　动作如何表示、生成和加速</h2>
+<p>把动作分词、连续生成、微调和部署放在一张时间线上。先统一控制频率和预测动作块长度，才容易看清速度和成功率之间的关系。</p>
+<h3 id="E0007-FAST-Efficient-Action-Tokenization-for-Vision-Language-Action-Models">E0007　<a href="https://www.roboticsproceedings.org/rss21/p012.html">FAST: Efficient Action Tokenization for Vision-Language-Action Models</a></h3>
+<p>RSS 2025　·　Karl Pertsch, Kyle Stachowicz, Brian Ichter 等　·　<a href="https://www.roboticsproceedings.org/rss21/p012.pdf">PDF</a></p>
+<p>FAST 用压缩思路处理高频动作序列。比较同一秒动作的 token 数、解码误差和控制延迟。</p>
+<h3 id="E0008-RDT-1B-a-Diffusion-Foundation-Model-for-Bimanual-Manipulation">E0008　<a href="https://openreview.net/forum?id=yAzN4tz7oI">RDT-1B: a Diffusion Foundation Model for Bimanual Manipulation</a></h3>
+<p>ICLR 2025　·　Songming Liu, Lingxuan Wu, Bangguo Li 等　·　<a href="https://openreview.net/pdf?id=yAzN4tz7oI">PDF</a></p>
+<p>双臂动作必须协调。读扩散 Transformer 的输入输出时，标出左右手时序和状态如何耦合。</p>
+<h3 id="E0009-DiffusionVLA-Scaling-Robot-Foundation-Models-via-Unified-Diffusion-and-Autoregression">E0009　<a href="https://proceedings.mlr.press/v267/wen25g.html">DiffusionVLA: Scaling Robot Foundation Models via Unified Diffusion and Autoregression</a></h3>
+<p>ICML 2025　·　Junjie Wen, Yichen Zhu, Minjie Zhu 等　·　<a href="https://raw.githubusercontent.com/mlresearch/v267/main/assets/wen25g/wen25g.pdf">PDF</a></p>
+<p>自回归与扩散承担不同的生成任务。沿图示找出两者交换信息的位置，再看推理关键路径。</p>
+<h3 id="E0010-Fine-Tuning-Vision-Language-Action-Models-Optimizing-Speed-and-Success">E0010　<a href="https://www.roboticsproceedings.org/rss21/p017.html">Fine-Tuning Vision-Language-Action Models: Optimizing Speed and Success</a></h3>
+<p>RSS 2025　·　Moo Jin Kim, Chelsea Finn, Percy Liang　·　<a href="https://www.roboticsproceedings.org/rss21/p017.pdf">PDF</a></p>
+<p>微调方案会同时影响速度与任务成功率。比较前先统一每次推理输出的动作数和硬件。</p>
+<h3 id="E0011-MolmoAct-Action-Reasoning-Models-that-can-Reason-in-Space">E0011　<a href="https://doi.org/10.1109/icra57385.2026.11696546">MolmoAct: Action Reasoning Models that can Reason in Space</a></h3>
+<p>ICRA 2026　·　Jason Lee, Jiafei Duan, Haoquan Fang 等</p>
+<p>把空间推理中间量和最终控制区分开。中间推理出错时，动作预测能否恢复？</p>
+<h3 id="E0012-VLA-Adapter-An-Effective-Paradigm-for-Tiny-Scale-Vision-Language-Action-Model">E0012　<a href="https://doi.org/10.1609/aaai.v40i22.38931">VLA-Adapter: An Effective Paradigm for Tiny-Scale Vision-Language-Action Model</a></h3>
+<p>AAAI 2026　·　Yihao Wang, Pengxiang Ding, Lingxiao Li 等</p>
+<p>小型模型节省了什么？分别记录可训练参数、推理峰值显存、单次动作延迟和实际任务表现。</p>
+<h2 id="03-VLA-强化学习与训练系统">03　VLA 强化学习与训练系统</h2>
+<p>建议从这一条开始。先区分 RL 更新噪声、生产示范和直接更新策略这三条路线，再把同初态分组、并行环境、模型服务和权重同步放到同一张图中。</p>
+<h3 id="E0013-Steering-Your-Diffusion-Policy-with-Latent-Space-Reinforcement-Learning">E0013　<a href="https://proceedings.mlr.press/v305/wagenmaker25a.html">Steering Your Diffusion Policy with Latent Space Reinforcement Learning</a></h3>
+<p>CoRL 2025　·　Andrew Wagenmaker, Yunchu Zhang, Mitsuhiko Nakamoto 等　·　<a href="https://raw.githubusercontent.com/mlresearch/v305/main/assets/wagenmaker25a/wagenmaker25a.pdf">PDF</a></p>
+<p>对应 RL 精读 R0032。固定扩散策略只改变初始噪声，省掉了哪些反向传播，又受哪些动作覆盖限制？</p>
+<h3 id="E0014-RLDG-Robotic-Generalist-Policy-Distillation-via-Reinforcement-Learning">E0014　<a href="https://www.roboticsproceedings.org/rss21/p028.html">RLDG: Robotic Generalist Policy Distillation via Reinforcement Learning</a></h3>
+<p>RSS 2025　·　Charles Xu, Qiyang Li, Jianlan Luo 等　·　<a href="https://www.roboticsproceedings.org/rss21/p028.pdf">PDF</a></p>
+<p>对应 R0033。RL 专家负责采数据，通用策略负责蒸馏。估算成本时有无计入专家训练的交互？</p>
+<h3 id="E0015-SimpleVLA-RL-Scaling-VLA-Training-via-Reinforcement-Learning">E0015　<a href="https://openreview.net/forum?id=TQhSodCM4r">SimpleVLA-RL: Scaling VLA Training via Reinforcement Learning</a></h3>
+<p>ICLR 2026　·　Haozhan Li, Yuxin Zuo, Jiale Yu 等　·　<a href="https://openreview.net/pdf?id=TQhSodCM4r">PDF</a></p>
+<p>对应 R0034。检查终局稀疏奖励、同初态采样和成败混合对组内相对优势的影响。</p>
+<h3 id="E0016-VLA-RL-Towards-Masterful-and-General-Robotic-Manipulation-with-Scalable-Reinforcement-Learning">E0016　<a href="https://doi.org/10.1109/iros61738.2026.11776895">VLA-RL: Towards Masterful and General Robotic Manipulation with Scalable Reinforcement Learning</a></h3>
+<p>IROS 2026　·　Guanxing Lu, Wenkai Guo, Chubin Zhang 等</p>
+<p>对照 SimpleVLA-RL，统一任务、初始策略与环境步数后，哪些机制仍能解释性能差异？</p>
+<h3 id="E0017-RLinf-VLA-A-Unified-and-Efficient-Framework-for-Reinforcement-Learning-of-Vision-Language-Action-Models">E0017　<a href="https://www.roboticsproceedings.org/rss22/p089.html">RLinf-VLA: A Unified and Efficient Framework for Reinforcement Learning of Vision-Language-Action Models</a></h3>
+<p>RSS 2026　·　Hongzhi Zang, Mingjie Wei, Si Xu 等　·　<a href="https://www.roboticsproceedings.org/rss22/p089.pdf">PDF</a></p>
+<p>RLinf-VLA 统一多类策略、算法和模拟器的接口。画出环境步进、策略推理、训练和权重刷新之间的依赖。</p>
+<h3 id="E0018-D-VLA-A-High-Concurrency-Distributed-Asynchronous-RL-Framework-for-Vision-Language-Action-Models">E0018　<a href="https://openreview.net/forum?id=6GnB2rJTzx">D-VLA: A High-Concurrency Distributed Asynchronous RL Framework for Vision-Language-Action Models</a></h3>
+<p>NeurIPS 2026　·　Guo Yucheng, Yongjian Guo, Zhong Guan 等　·　<a href="https://openreview.net/pdf?id=6GnB2rJTzx">PDF</a></p>
+<p>异步执行会使同一回合跨越多个权重版本。将并发数、轨迹年龄、样本丢弃率与达标墙钟时间一起读。</p>
+<h2 id="04-仿真数据-基准与鲁棒性">04　仿真数据、基准与鲁棒性</h2>
+<p>区分生成训练数据与构建独立评测两个目标。把训练见过的布局、对象、任务和传感器设置列出来，再审查测试集有多少真正的新组合。</p>
+<h3 id="E0019-ManiSkill-HAB-A-Benchmark-for-Low-Level-Manipulation-in-Home-Rearrangement-Tasks">E0019　<a href="https://openreview.net/forum?id=6bKEWevgSd">ManiSkill-HAB: A Benchmark for Low-Level Manipulation in Home Rearrangement Tasks</a></h3>
+<p>ICLR 2025　·　Arth Shukla, Stone Tao, Hao Su　·　<a href="https://openreview.net/pdf?id=6bKEWevgSd">PDF</a></p>
+<p>低层操作嵌套在家庭整理任务里。用单动作成功、阶段完成和整段成功三种指标解释误差累积。</p>
+<h3 id="E0020-RoboTwin-Dual-Arm-Robot-Benchmark-with-Generative-Digital-Twins">E0020　<a href="https://openaccess.thecvf.com/content/CVPR2025/html/Mu_RoboTwin_Dual-Arm_Robot_Benchmark_with_Generative_Digital_Twins_CVPR_2025_paper.html">RoboTwin: Dual-Arm Robot Benchmark with Generative Digital Twins</a></h3>
+<p>CVPR 2025　·　Yao Mu, Tianxing Chen, Zanxin Chen 等　·　<a href="https://openaccess.thecvf.com/content/CVPR2025/papers/Mu_RoboTwin_Dual-Arm_Robot_Benchmark_with_Generative_Digital_Twins_CVPR_2025_paper.pdf">PDF</a></p>
+<p>双臂数据生成需要数字孪生。物体几何、接触和关节约束分别如何影响可执行性？</p>
+<h3 id="E0021-RoboTwin-2-0-A-Scalable-Data-Generator-and-Benchmark-with-Strong-Domain-Randomization-for-Robust-Bimanual-Robotic-Manipulation">E0021　<a href="https://proceedings.mlr.press/v306/chen26j.html">RoboTwin 2.0: A Scalable Data Generator and Benchmark with Strong Domain Randomization for Robust Bimanual Robotic Manipulation</a></h3>
+<p>ICML 2026　·　Tianxing Chen, Zanxin Chen, Baijun Chen 等　·　<a href="https://raw.githubusercontent.com/mlresearch/v306/main/assets/chen26j/chen26j.pdf">PDF</a></p>
+<p>与上一版配对，找出增加的数据规模与域随机化类型。如何单独估计两项改动的贡献？</p>
+<h3 id="E0022-RoboCasa365-A-Large-Scale-Simulation-Framework-for-Training-and-Benchmarking-Generalist-Robots">E0022　<a href="https://openreview.net/forum?id=tQJYKwc3n4">RoboCasa365: A Large-Scale Simulation Framework for Training and Benchmarking Generalist Robots</a></h3>
+<p>ICLR 2026　·　Soroush Nasiriany, Sep Nasiriany, Abhiram Maddukuri 等　·　<a href="https://openreview.net/pdf?id=tQJYKwc3n4">PDF</a></p>
+<p>厨房场景扩大后，检查任务组合与场景布局是否独立划分，避免把布局记忆当成泛化。</p>
+<h3 id="E0023-LIBERO-Plus-A-Progressive-Robustness-Benchmark-for-Visual-Language-Action-Models">E0023　<a href="https://doi.org/10.1109/cvpr54509.2026.03597">LIBERO-Plus: A Progressive Robustness Benchmark for Visual-Language-Action Models</a></h3>
+<p>CVPR 2026　·　Senyu Fei, Siyin Wang, Junhao Shi 等</p>
+<p>逐级增加扰动时，最早出现明显失败的是背景变化、物体变化还是位置变化？</p>
+<h3 id="E0024-LIBERO-X-Robustness-Litmus-for-Vision-Language-Action-Models">E0024　<a href="https://www.roboticsproceedings.org/rss22/p097.html">LIBERO-X: Robustness Litmus for Vision-Language-Action Models</a></h3>
+<p>RSS 2026　·　Guodong Wang, Chenkai Zhang, Qingjie Liu 等　·　<a href="https://www.roboticsproceedings.org/rss22/p097.pdf">PDF</a></p>
+<p>LIBERO-X 设置分层难度。对照原版高成功率，检查空间泛化和语言条件变化下能否保持排序。</p>
+<h2 id="05-世界模型与高吞吐模拟器">05　世界模型与高吞吐模拟器</h2>
+<p>先确定模型要预测视频、支持规划、提供训练样本，还是替代物理模拟器。用一条反事实动作验证它是否真的理解控制信号。</p>
+<h3 id="E0025-IRASim-A-Fine-Grained-World-Model-for-Robot-Manipulation">E0025　<a href="https://iccv.thecvf.com/virtual/2025/poster/2655">IRASim: A Fine-Grained World Model for Robot Manipulation</a></h3>
+<p>ICCV 2025　·　Fangqi Zhu, Hongtao Wu, Song Guo 等</p>
+<p>细粒度操作需要区分很小的动作差。比较两条只改变夹爪位置的预测，能否看出物体接触差异？</p>
+<h3 id="E0026-Cosmos-Policy-Fine-Tuning-Video-Models-for-Visuomotor-Control-and-Planning">E0026　<a href="https://openreview.net/forum?id=wPEIStHxYH">Cosmos Policy: Fine-Tuning Video Models for Visuomotor Control and Planning</a></h3>
+<p>ICLR 2026　·　Moo Jin Kim, Yihuai Gao, Tsung-Yi Lin 等　·　<a href="https://openreview.net/pdf?id=wPEIStHxYH">PDF</a></p>
+<p>视频模型变成控制策略时，哪些预测直接用于动作，哪些只服务于规划？</p>
+<h3 id="E0027-DreamDojo-A-Generalist-Robot-World-Model-from-Large-Scale-Human-Videos">E0027　<a href="https://proceedings.mlr.press/v306/gao26q.html">DreamDojo: A Generalist Robot World Model from Large-Scale Human Videos</a></h3>
+<p>ICML 2026　·　Shenyuan Gao, William Liang, Kaiyuan Zheng 等　·　<a href="https://raw.githubusercontent.com/mlresearch/v306/main/assets/gao26q/gao26q.pdf">PDF</a></p>
+<p>DreamDojo 利用约 4.4 万小时第一视角人类视频。重点看缺少动作标签时如何获得可控的转移表示。</p>
+<h3 id="E0028-VLAW-Iterative-Co-Improvement-of-Vision-Language-Action-Policy-and-World-Model">E0028　<a href="https://proceedings.mlr.press/v306/guo26i.html">VLAW: Iterative Co-Improvement of Vision-Language-Action Policy and World Model</a></h3>
+<p>ICML 2026　·　Yanjiang Guo, Tony Lee, Lucy Xiaoyang Shi 等　·　<a href="https://raw.githubusercontent.com/mlresearch/v306/main/assets/guo26i/guo26i.pdf">PDF</a></p>
+<p>VLAW 研究策略和世界模型的共同改进。检查模型是否覆盖失败轨迹，以及策略怎样避免利用模拟错误。</p>
+<h3 id="E0029-GS-Playground-A-High-Throughput-Photorealistic-Simulator-for-Vision-Informed-Robot-Learning">E0029　<a href="https://www.roboticsproceedings.org/rss22/p093.html">GS-Playground: A High-Throughput Photorealistic Simulator for Vision-Informed Robot Learning</a></h3>
+<p>RSS 2026　·　Yufei Jia, Heng Zhang, Ziheng Zhang 等　·　<a href="https://www.roboticsproceedings.org/rss22/p093.pdf">PDF</a></p>
+<p>GS-Playground 将并行物理与批量 3D 高斯渲染结合。比较渲染帧率、有效环境步数和整轮训练时间。</p>
+<h3 id="E0030-Persistent-Robot-World-Models-Stabilizing-Multi-Step-Rollouts-via-Reinforcement-Learning">E0030　<a href="https://eccv.ecva.net/virtual/2026/poster/5951">Persistent Robot World Models: Stabilizing Multi-Step Rollouts via Reinforcement Learning</a></h3>
+<p>ECCV 2026　·　Jai Bardhan, Patrik Drozdík, Josef Sivic 等　·　<a href="https://media.eventhosts.cc/Conferences/ECCV2026/pdfs/14588.pdf">PDF</a></p>
+<p>把一步画面质量与长期状态一致性分开。多步展开后的物体位置、接触关系和奖励还能对齐吗？</p>
+<h2 id="06-灵巧手-接触与触觉">06　灵巧手、接触与触觉</h2>
+<p>按示范采集、感知编码、跨手型重定向、真实抓取排序。对每个数据源追问哪些接触信息是直接测得，哪些仅由视觉推断。</p>
+<h3 id="E0031-ForceMimic-Force-Centric-Imitation-Learning-with-Force-Motion-Capture-System-for-Contact-Rich-Manipulation">E0031　<a href="https://doi.org/10.1109/icra55743.2025.11128061">ForceMimic: Force-Centric Imitation Learning with Force-Motion Capture System for Contact-Rich Manipulation</a></h3>
+<p>ICRA 2025　·　Wenhai Liu, Junbo Wang, Yiming Wang 等</p>
+<p>力和姿态是否同步记录？接触发生的短时间窗如果错位，模仿策略最可能在哪里失败？</p>
+<h3 id="E0032-DexUMI-Using-Human-Hand-as-the-Universal-Manipulation-Interface-for-Dexterous-Manipulation">E0032　<a href="https://proceedings.mlr.press/v305/xu25b.html">DexUMI: Using Human Hand as the Universal Manipulation Interface for Dexterous Manipulation</a></h3>
+<p>CoRL 2025　·　Mengda Xu, Han Zhang, Yifan Hou 等　·　<a href="https://raw.githubusercontent.com/mlresearch/v305/main/assets/xu25b/xu25b.pdf">PDF</a></p>
+<p>手部示范向机器人手迁移时，分析视角、指长与关节自由度不一致分别如何处理。</p>
+<h3 id="E0033-Tactile-Beyond-Pixels-Multisensory-Touch-Representations-for-Robot-Manipulation">E0033　<a href="https://proceedings.mlr.press/v305/higuera25a.html">Tactile Beyond Pixels: Multisensory Touch Representations for Robot Manipulation</a></h3>
+<p>CoRL 2025　·　Carolina Higuera, Akash Sharma, Taosha Fan 等　·　<a href="https://raw.githubusercontent.com/mlresearch/v305/main/assets/higuera25a/higuera25a.pdf">PDF</a></p>
+<p>比较触觉和视觉在遮挡、滑移及未见材质下的互补关系，优先找独立的模态消融。</p>
+<h3 id="E0034-DexMachina-Functional-Retargeting-for-Bimanual-Dexterous-Manipulation">E0034　<a href="https://proceedings.mlr.press/v306/mandi26a.html">DexMachina: Functional Retargeting for Bimanual Dexterous Manipulation</a></h3>
+<p>ICML 2026　·　Zhao Mandi, Yifan Hou, Dieter Fox 等　·　<a href="https://raw.githubusercontent.com/mlresearch/v306/main/assets/mandi26a/mandi26a.pdf">PDF</a></p>
+<p>重定向的目标是几何姿态相近，还是物体运动和任务完成相近？寻找两者相互冲突的例子。</p>
+<h3 id="E0035-EgoTactile-Learning-Grasp-Pressure-for-Everyday-Objects-from-Egocentric-Video">E0035　<a href="https://proceedings.mlr.press/v306/zeng26q.html">EgoTactile: Learning Grasp Pressure for Everyday Objects from Egocentric Video</a></h3>
+<p>ICML 2026　·　Yuan Zeng, Yujia Shi, Tiao Tan 等　·　<a href="https://raw.githubusercontent.com/mlresearch/v306/main/assets/zeng26q/zeng26q.pdf">PDF</a></p>
+<p>从第一视角视频估计抓握压力，哪些信号提供监督？换物体或换人之后误差如何变化？</p>
+<h3 id="E0036-ClutterDexGrasp-A-Sim-to-Real-System-for-General-Dexterous-Grasping-in-Cluttered-Scenes">E0036　<a href="https://proceedings.mlr.press/v305/chen25b.html">ClutterDexGrasp: A Sim-to-Real System for General Dexterous Grasping in Cluttered Scenes</a></h3>
+<p>CoRL 2025　·　Zeyuan Chen, Qiyang Yan, Yuanpei Chen 等　·　<a href="https://raw.githubusercontent.com/mlresearch/v305/main/assets/chen25b/chen25b.pdf">PDF</a></p>
+<p>从杂乱场景的仿真抓取转到实体平台时，分别追踪视觉定位误差、碰撞误差和夹持失败。</p>
+<h2 id="07-语言导航与空间协作">07　语言导航与空间协作</h2>
+<p>沿着识别对象、维护地图、选择路线、执行移动、避让他人的链条阅读。定位是否正确与最终是否到达需要分别判断。</p>
+<h3 id="E0037-RoboRefer-Towards-Spatial-Referring-with-Reasoning-in-Vision-Language-Models-for-Robotics">E0037　<a href="https://openreview.net/forum?id=OGxalNUHbJ">RoboRefer: Towards Spatial Referring with Reasoning in Vision-Language Models for Robotics</a></h3>
+<p>NeurIPS 2025　·　Enshen Zhou, Jingkun An, Cheng Chi 等　·　<a href="https://openreview.net/pdf?id=OGxalNUHbJ">PDF</a></p>
+<p>语言指代同时依赖空间关系和物体属性。构造只改变相对位置的对照指令，检查目标选择。</p>
+<h3 id="E0038-One-Map-to-Find-Them-All-Real-time-Open-Vocabulary-Mapping-for-Zero-shot-Multi-Object-Navigation">E0038　<a href="https://doi.org/10.1109/icra55743.2025.11128393">One Map to Find Them All: Real-time Open-Vocabulary Mapping for Zero-shot Multi-Object Navigation</a></h3>
+<p>ICRA 2025　·　Finn Lukas Busch, Timon Homberger, Jesús Ortega-Peimbert 等</p>
+<p>多目标导航复用同一张开放词汇地图，相比每次重新探索，地图更新与检索要付出多少代价？</p>
+<h3 id="E0039-NaVILA-Legged-Robot-Vision-Language-Action-Model-for-Navigation">E0039　<a href="https://www.roboticsproceedings.org/rss21/p018.html">NaVILA: Legged Robot Vision-Language-Action Model for Navigation</a></h3>
+<p>RSS 2025　·　An-Chieh Cheng, Yandong Ji, Zhaojing Yang 等　·　<a href="https://www.roboticsproceedings.org/rss21/p018.pdf">PDF</a></p>
+<p>足式机器人把语言导航与低层运动控制接在一起。标出高层决策频率和步态控制频率。</p>
+<h3 id="E0040-AdaNav-Adaptive-Reasoning-with-Uncertainty-for-Vision-Language-Navigation">E0040　<a href="https://proceedings.mlr.press/v306/ding26r.html">AdaNav: Adaptive Reasoning with Uncertainty for Vision-Language Navigation</a></h3>
+<p>ICML 2026　·　Xin Ding, Jianyu Wei, Yifan Yang 等　·　<a href="https://raw.githubusercontent.com/mlresearch/v306/main/assets/ding26r/ding26r.pdf">PDF</a></p>
+<p>不确定性何时触发额外推理？用相同到达率下的计算量比较固定预算和自适应预算。</p>
+<h3 id="E0041-SocialNav-SUB-Benchmarking-VLMs-for-Scene-Understanding-in-Social-Robot-Navigation">E0041　<a href="https://proceedings.mlr.press/v305/munje25a.html">SocialNav-SUB: Benchmarking VLMs for Scene Understanding in Social Robot Navigation</a></h3>
+<p>CoRL 2025　·　Michael Joseph Munje, Chen Tang, Shuijing Liu 等　·　<a href="https://raw.githubusercontent.com/mlresearch/v305/main/assets/munje25a/munje25a.pdf">PDF</a></p>
+<p>社会导航的场景理解测试能否预测真实让行行为？把识别社会关系和在线行动分开考察。</p>
+<h3 id="E0042-CoopUQ-Robust-Multi-Robot-Social-Navigation-via-Uncertainty-Aware-Cooperative-Forecasting">E0042　<a href="https://openreview.net/forum?id=da5VPQA7G7">CoopUQ: Robust Multi-Robot Social Navigation via Uncertainty-Aware Cooperative Forecasting</a></h3>
+<p>CoRL 2026　·　Zehao Wang, Jianpeng Yao, Yuping Wang 等　·　<a href="https://openreview.net/pdf?id=da5VPQA7G7">PDF</a></p>
+<p>多机器人对彼此未来轨迹的预测会出错。比较独立预测和协作预测对最小间距与到达效率的影响。</p>
+<h2 id="08-人形控制与人机协作">08　人形控制与人机协作</h2>
+<p>从单机平衡开始，逐步加入视觉、跨本体迁移及协作者。别只看平均回报，还要比较恢复时间、接触稳定和对人类意图的响应。</p>
+<h3 id="E0043-HuB-Learning-Extreme-Humanoid-Balance">E0043　<a href="https://proceedings.mlr.press/v305/zhang25b.html">HuB: Learning Extreme Humanoid Balance</a></h3>
+<p>CoRL 2025　·　Tong Zhang, Boyuan Zheng, Ruiqian Nai 等　·　<a href="https://raw.githubusercontent.com/mlresearch/v305/main/assets/zhang25b/zhang25b.pdf">PDF</a></p>
+<p>极端姿态下如何定义平衡？比较不跌倒、回到站姿和恢复后继续执行任务三种终点。</p>
+<h3 id="E0044-Visual-Imitation-Enables-Contextual-Humanoid-Control">E0044　<a href="https://proceedings.mlr.press/v305/allshire25a.html">Visual Imitation Enables Contextual Humanoid Control</a></h3>
+<p>CoRL 2025　·　Arthur Allshire, Hongsuk Choi, Junyi Zhang 等　·　<a href="https://raw.githubusercontent.com/mlresearch/v305/main/assets/allshire25a/allshire25a.pdf">PDF</a></p>
+<p>视觉模仿要从上下文决定动作。换场景但保持同一动作目标，观察策略依赖了哪些线索。</p>
+<h3 id="E0045-Sim-to-Real-Reinforcement-Learning-for-Vision-Based-Dexterous-Manipulation-on-Humanoids">E0045　<a href="https://proceedings.mlr.press/v305/lin25c.html">Sim-to-Real Reinforcement Learning for Vision-Based Dexterous Manipulation on Humanoids</a></h3>
+<p>CoRL 2025　·　Toru Lin, Kartik Sachdev, Linxi Fan 等　·　<a href="https://raw.githubusercontent.com/mlresearch/v305/main/assets/lin25c/lin25c.pdf">PDF</a></p>
+<p>对应 R0035。用任务相关初始化、视觉表示和系统辨识三个变量解释双手交接的难点。</p>
+<h3 id="E0046-Scalable-and-General-Whole-Body-Control-for-Cross-Humanoid-Locomotion">E0046　<a href="https://proceedings.mlr.press/v306/xue26g.html">Scalable and General Whole-Body Control for Cross-Humanoid Locomotion</a></h3>
+<p>ICML 2026　·　Yufei Xue, Yunfeng Lin, Wentao Dong 等　·　<a href="https://raw.githubusercontent.com/mlresearch/v306/main/assets/xue26g/xue26g.pdf">PDF</a></p>
+<p>不同人形机器人共享运动策略时，哪些动力学量需要显式归一？检查未见本体能否直接使用。</p>
+<h3 id="E0047-CoRI-Communication-of-Robot-Intent-for-Physical-Human-Robot-Interaction">E0047　<a href="https://proceedings.mlr.press/v305/wang25e.html">CoRI: Communication of Robot Intent for Physical Human-Robot Interaction</a></h3>
+<p>CoRL 2025　·　Junxiang Wang, Emek Barış Küçüktabak, Rana Soltani Zarrin 等　·　<a href="https://raw.githubusercontent.com/mlresearch/v305/main/assets/wang25e/wang25e.pdf">PDF</a></p>
+<p>机器人传达意图后，人类能否更早预判动作？比较主观可理解性、反应时间和协作效果。</p>
+<h3 id="E0048-Learning-Human-Robot-Collaboration-via-Heterogeneous-Agent-Lyapunov-Policy-Optimization">E0048　<a href="https://proceedings.mlr.press/v306/zhang26ep.html">Learning Human-Robot Collaboration via Heterogeneous-Agent Lyapunov Policy Optimization</a></h3>
+<p>ICML 2026　·　Hao Zhang, Yaru Niu, Yikai Wang 等　·　<a href="https://raw.githubusercontent.com/mlresearch/v306/main/assets/zhang26ep/zhang26ep.pdf">PDF</a></p>
+<p>人类与机器人具有不同能力和动作空间。区分训练中使用的稳定性约束与测试中观测到的协作行为。</p></main></body></html>

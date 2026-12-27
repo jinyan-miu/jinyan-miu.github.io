@@ -1,6 +1,6 @@
 # <img src="docs/public/art/cat.png" alt="" width="36"> Jinyan's Notes
 
-[访问个人网站](https://jinyan-miu.github.io/) · [知识库](https://jinyan-miu.github.io/knowledge.html) · [论文检索](https://jinyan-miu.github.io/rl-papers/) · [交互项目](https://jinyan-miu.github.io/projects.html) · [全部笔记](https://jinyan-miu.github.io/archive.html)
+[访问个人网站](https://jinyan-miu.github.io/) · [知识库](https://jinyan-miu.github.io/knowledge.html) · [强化学习论文](https://jinyan-miu.github.io/rl-papers/) · [具身智能论文](https://jinyan-miu.github.io/embodied-papers/) · [交互项目](https://jinyan-miu.github.io/projects.html) · [全部笔记](https://jinyan-miu.github.io/archive.html)
 
 我在这里记录强化学习、AI Infra 和分布式训练的学习过程。从一条回答是怎样变成训练信号的，到一个 80 亿参数的模型怎样分到 64 张卡上，两套手册都用具体算例串起算法、源码和实验。
 
@@ -25,7 +25,17 @@
 - 想看训练系统，可以点「RL Infra」。想在网页和工作簿里定位同一篇论文，可以搜索编号，例如 `R0020`。
 - 下载 [Excel 工作簿](https://jinyan-miu.github.io/rl-papers/RL-Papers.xlsx)、[核心 BibTeX](https://jinyan-miu.github.io/rl-papers/core.bib)、[全库 BibTeX](https://jinyan-miu.github.io/rl-papers/papers.bib)、[JSON](https://jinyan-miu.github.io/rl-papers/papers.json) 或 [完整离线资料包](https://jinyan-miu.github.io/rl-papers/RL-Papers-2025-2026.zip)。
 
-[论文笔记](https://jinyan-miu.github.io/papers.html) 收录单篇阅读笔记。查找题录或筛选作者时，请使用上面的论文检索页。
+## 2025–2026 具身智能论文库
+
+[打开具身检索](https://jinyan-miu.github.io/embodied-papers/) · [总览与统计](https://jinyan-miu.github.io/embodied-papers/README.html) · [8 条路线与 48 篇导读](https://jinyan-miu.github.io/embodied-papers/guide.html) · [会议来源与筛选口径](https://jinyan-miu.github.io/embodied-papers/coverage.html)
+
+从 14 个会议的公开目录中按题名筛出 **8,207 条候选题录**，含 5,608 条核心和 2,599 条支撑记录。题名筛选可能误收或遗漏。想从 RL Infra 过渡到机器人训练，可以先读第 3 条路线「VLA 强化学习与训练系统」，再看仿真与评测。
+
+- 默认展示 48 篇推荐阅读。切到「全部题录」或直接输入关键词即可检索全库，也可用 `E0017` 这样的编号查找单篇论文。
+- [VLA 与通用策略](https://jinyan-miu.github.io/embodied-papers/vla.csv) 有 715 条记录。[跨库索引](https://jinyan-miu.github.io/embodied-papers/rl-overlap.csv) 列出与强化学习库重合的 223 条题录，保留两套编号。
+- 下载 [CSV](https://jinyan-miu.github.io/embodied-papers/papers.csv)、[BibTeX](https://jinyan-miu.github.io/embodied-papers/papers.bib)、[JSON](https://jinyan-miu.github.io/embodied-papers/papers.json) 或 [完整离线资料包](https://jinyan-miu.github.io/embodied-papers/Embodied-Papers-2025-2026.zip)。
+
+[论文笔记](https://jinyan-miu.github.io/papers.html) 收录单篇阅读笔记，也可以从这里进入两个论文库。
 
 ## 写笔记与发布
 
@@ -89,7 +99,7 @@ npm run dev
 | 章节分组、索引与页面 | [collection.js](docs/.vitepress/theme/collection.js)、[entries.data.js](docs/.vitepress/theme/entries.data.js)、[Guide.vue](docs/.vitepress/theme/Guide.vue) |
 | 交互实验与项目 | [GuideLab.vue](docs/.vitepress/theme/GuideLab.vue)、[MegaLab.vue](docs/.vitepress/theme/MegaLab.vue)、[Projects.vue](docs/.vitepress/theme/Projects.vue) |
 | 手册离线阅读页与下载文件 | [docs/public/rl-kit/](docs/public/rl-kit/) 和 [docs/public/megatron-kit/](docs/public/megatron-kit/) |
-| 论文检索页、题录、导读与下载文件 | [docs/public/rl-papers/](docs/public/rl-papers/) |
+| 论文检索页、题录、导读与下载文件 | [强化学习](docs/public/rl-papers/) 和 [具身智能](docs/public/embodied-papers/)，两者共用前者的 `reading-theme.css` 和 `reading-theme.js` |
 | 发布脚本与自动部署 | [scripts/publish.mjs](scripts/publish.mjs) 和 [pages.yml](.github/workflows/pages.yml) |
 
-**更新资料时请同步检查下载版。** 修改手册正文后，PDF、离线阅读页和 ZIP 需要单独更新。论文检索页也内嵌了一份题录数据，更新 `papers.json` 时要同步更新检索页、Excel、BibTeX、资料包及相关统计。
+**更新资料时请同步检查下载版。** 修改手册正文后，PDF、离线阅读页和 ZIP 需要单独更新。两个论文检索页都内嵌了题录数据，更新各自的 `papers.json` 时要同步更新检索页、Excel 或 CSV、BibTeX、资料包及相关统计。
