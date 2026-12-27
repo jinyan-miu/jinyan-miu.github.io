@@ -1,9 +1,11 @@
 <script setup>
 import { computed, onMounted, onUnmounted, ref, watch } from 'vue'
 import { useData, useRoute, withBase } from 'vitepress'
-import { Search, Sun, Moon, Menu, X, BookOpen, UserRound, CalendarDays, FolderOpen, History, SquareTerminal, PanelLeft, Hash } from 'lucide-vue-next'
+import { Search, Sun, Moon, Menu, X, BookOpen, CalendarDays, FolderOpen, History, SquareTerminal, PanelLeft, Hash } from 'lucide-vue-next'
 import { profile } from '../../profile'
-import { entries, topics, link, sections, topicURL, recent, manuals, numberLabel } from './collection'
+import { entries, topics, link, sections, topicURL, manuals, numberLabel } from './collection'
+import { data as papers } from './papers.data.js'
+import HomeResources from './HomeResources.vue'
 import Guide from './Guide.vue'
 import Find from './Find.vue'
 import Projects from './Projects.vue'
@@ -44,7 +46,8 @@ const art = name => withBase('/art/'+name+'.png')
 const archive = computed(()=>view.value==='archive')
 const home = computed(()=>view.value==='home')
 const tabs = { '':'全部', blog:'博客', knowledge:'知识库', papers:'论文笔记' }
-const heading = computed(()=>home.value?'最近更新':archive.value?(topic.value || '全部更新'):sections[view.value])
+const latestNotes = entries.filter(e=>!e.chapter).slice(0,5)
+const heading = computed(()=>home.value?'最近笔记':archive.value?(topic.value || '全部更新'):sections[view.value])
 </script>
 <template>
   <a class="skip" href="#main">跳至正文</a>
@@ -67,12 +70,13 @@ const heading = computed(()=>home.value?'最近更新':archive.value?(topic.valu
         <h1>你好，我是 {{profile.name}}<span class="period">.</span></h1>
         <p>{{profile.intro}}</p>
         <div class="actions">
-          <a class="btn primary" :href="navLink('knowledge')"><BookOpen/>浏览知识库</a>
-          <a class="btn" :href="navLink('about')"><UserRound/>关于我</a>
+          <a class="btn primary" href="#resources"><BookOpen/>学习专题</a>
+          <a class="btn" :href="withBase('/rl-papers/')" target="_blank" rel="noopener"><Search/>论文检索</a>
         </div>
       </div>
       <img class="scene" :src="art(isDark?'night':'ridge')" width="656" height="312" fetchpriority="high" alt="戴橙色围巾的黑猫坐在山脊上，望着夕阳和雪山">
     </section>
+    <HomeResources v-if="home"/>
     <div v-if="home || archive || ['knowledge','papers','blog'].includes(view)" class="layout" :class="{landing:home}">
       <section class="feed">
         <a v-if="archive && topic" class="back" :href="navLink('archive')">全部更新</a>
@@ -96,12 +100,12 @@ const heading = computed(()=>home.value?'最近更新':archive.value?(topic.valu
         <a v-if="view==='papers'" class="manual-banner" :href="withBase('/rl-papers/')" target="_blank" rel="noopener">
           <Search :size="18"/><strong>强化学习论文库 · 2025–2026</strong><span>检索论文 ↗</span>
         </a>
-        <a class="entry" v-for="e in (home?recent.slice(0,5):matches)" :key="e.url" :href="withBase(e.url)">
+        <a class="entry" v-for="e in (home?latestNotes:matches)" :key="e.url" :href="withBase(e.url)">
           <img :src="art(e.cover||'valley')" width="144" height="90" alt="" loading="lazy">
           <div>
             <h3>{{e.chapter?numberLabel(e.chapter)+'　':''}}{{e.title}}</h3>
             <p>{{e.summary}}</p>
-            <div class="meta"><time :datetime="e.date"><CalendarDays/>{{displayDate(e.date)}}</time><span>{{e.chapters?e.chapters.length+' 篇系列':sections[e.type]}}</span><span>{{e.chapters?'4 个交互实验':e.topic}}</span></div>
+            <div class="meta"><time :datetime="e.date"><CalendarDays/>{{displayDate(e.date)}}</time><span>{{sections[e.type]}}</span><span>{{e.topic}}</span></div>
           </div>
         </a>
         <div v-if="!matches.length" class="empty">这个分类下还没有文章。<button @click="filter='';topic=''">显示全部</button></div>
@@ -110,13 +114,13 @@ const heading = computed(()=>home.value?'最近更新':archive.value?(topic.valu
       <aside class="rail">
         <section class="side">
           <h2><FolderOpen/>主题分类</h2>
-          <a :href="withBase('/rl-papers/')" target="_blank" rel="noopener"><Search style="color:var(--hot)"/>强化学习论文检索<span>5,495</span></a>
+          <a v-if="!home" :href="withBase('/rl-papers/')" target="_blank" rel="noopener"><Search style="color:var(--hot)"/>强化学习论文检索<span>{{papers.total}}</span></a>
           <a v-for="t in topics" :key="t.name" :href="withBase(topicURL(t.name))" :class="{selected:t.name===topic}" @click="topic=t.name;filter=''">
             <component :is="t.icon" :style="{color:t.color}"/>{{t.name}}<span>{{t.count}}</span>
           </a>
         </section>
         <section class="side labs">
-          <h2><SquareTerminal/>小项目</h2>
+          <h2><SquareTerminal/>交互项目</h2>
           <a :href="navLink('projects')+'#clip'">PPO 裁剪实验室</a>
           <a :href="navLink('projects')+'#cache'">KV Cache 估算器</a>
         </section>
