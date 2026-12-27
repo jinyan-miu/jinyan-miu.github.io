@@ -6,6 +6,7 @@ import { sections, entries, recent, manuals, numberLabel } from './collection'
 const dialog=ref(null), input=ref(null), query=ref(''), index=ref(0)
 const router=useRouter()
 const tools=[
+  {title:'强化学习论文检索 · 2025–2026', search:'论文库 强化学习论文检索 论文地图 论文搜索 2025 2026 论文导读 rl papers bibtex excel',type:'papers',url:'/rl-papers/',standalone:true},
   {title:'PPO 裁剪实验室', search:'ppo clip 裁剪实验室 概率比 优势',type:'projects',url:'/projects.html#clip'},
   {title:'KV Cache 估算器', search:'kv cache 显存 估算器 gqa',type:'projects',url:'/projects.html#cache'}
 ]
@@ -21,7 +22,11 @@ function move(step){
 }
 function go(){
   const r=results.value[index.value]
-  if(r){dialog.value.close();router.go(withBase(r.url))}
+  if(r){
+    dialog.value.close()
+    if(r.standalone) window.location.assign(withBase(r.url))
+    else router.go(withBase(r.url))
+  }
 }
 defineExpose({open(){
   index.value=0; query.value=''; dialog.value.showModal()
@@ -34,7 +39,7 @@ defineExpose({open(){
       <div class="inputrow"><Search/><input v-model="query" type="search" ref="input" placeholder="搜索文章、主题或项目" aria-label="搜索关键词" @input="index=0" @keydown.down.prevent="move(1)" @keydown.up.prevent="move(-1)" @keydown.enter.prevent="!$event.isComposing && go()"><button class="iconbtn" @click="dialog.close()" aria-label="关闭搜索"><X/></button></div>
       <div class="results">
         <div aria-live="polite">{{query.trim() ? (results.length?'找到 '+results.length+' 条结果':'没有找到相关内容，换个关键词试试。'):'最近更新'}}</div>
-        <a v-for="(r,i) in results" class="result" :class="{picked:index===i}" :key="r.url" :href="withBase(r.url)" @click="dialog.close()"><strong>{{r.title}}</strong><span>{{r.chapter?r.topic+' · '+numberLabel(r.chapter):sections[r.type]}}</span></a>
+        <a v-for="(r,i) in results" class="result" :class="{picked:index===i}" :key="r.url" :href="withBase(r.url)" :target="r.standalone?'_blank':undefined" rel="noopener" @click="dialog.close()"><strong>{{r.title}}</strong><span>{{r.chapter?r.topic+' · '+numberLabel(r.chapter):sections[r.type]}}</span></a>
       </div>
     </div>
   </dialog>

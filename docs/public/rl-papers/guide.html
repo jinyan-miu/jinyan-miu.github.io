@@ -1,0 +1,270 @@
+<!DOCTYPE html><html lang="zh-CN"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>强化学习论文导读 2025–2026</title><style>.downloads{display:flex;gap:8px 19px;flex-wrap:wrap;align-items:center;font-size:14px;line-height:1.6;margin:18px 0}.downloads a{color:#05635f;text-decoration:none}.downloads a:hover{text-decoration:underline}.downloads a:last-child{font-weight:700}body{font:17px/1.88 "Segoe UI","Microsoft YaHei",sans-serif;margin:0 auto;padding:12px 6vw 72px;max-width:900px;color:#192f3a;overflow-wrap:anywhere}h1,h2,h3{line-height:1.45;margin-top:1.6em}h1{font-size:clamp(26px,4vw,34px)}h2{font-size:23px;border-top:1px solid #dde8e9;padding-top:25px}a{color:#05635f;text-underline-offset:4px}table{display:block;overflow:auto;border-collapse:collapse;font-size:15px}td,th{border:1px solid #dee7e5;min-width:6em;padding:6px 10px}th,pre{background:#f1f7f7}pre{padding:16px;white-space:pre-wrap}html{scroll-padding-top:14px}</style></head><body><div class="downloads"><a href="./">← 论文检索</a><a href="README.html">阅读路线</a><a href="guide.html">49 篇导读</a><a href="reading.html">五组对读</a><a href="coverage.html">来源与口径</a><a href="RL-Papers.xlsx" download>Excel</a><a href="papers.bib" download>BibTeX</a><a href="RL-Papers-2025-2026.zip" download>下载完整资料包 ↓</a></div><main><h1>强化学习论文导读 2025–2026</h1>
+<p><a href="index.html">论文库</a>　/　<a href="README.html">阅读路线</a>　/　<a href="coverage.html">统计与来源</a></p>
+<p>以下 49 篇按研究问题选取。每篇的概括基于作者公开摘要或论文所述方法。复现建议是读者可以做的对照，未在本地执行。先读每节开头，再按自己的瓶颈选论文。</p>
+<p><a href="#s1">01 训练系统</a>　｜　<a href="#s2">02 推理与策略更新</a>　｜　<a href="#s3">03 多轮智能体</a>　｜　<a href="#s4">04 机器人与具身控制</a>　｜　<a href="#s5">05 离线学习、世界模型与安全</a>　｜　<a href="#s6">06 多智能体与博弈</a>　｜　<a href="#s7">07 理论与风险</a></p>
+<p><a id="s1"></a></p>
+<h2>01 训练系统</h2>
+<p>先确定谁在等待谁。相同的 GPU 空闲时间可能来自权重重分片、生成长尾、奖励排队或环境阻塞。先读 HybridFlow 和 RLinf 画出执行图，再选同步、异步两条路径各复现一个改动。</p>
+<p><a id="R0001"></a></p>
+<h3>R0001　HybridFlow / verl　控制逻辑怎样脱离并行实现？</h3>
+<p><strong>EuroSys 2025</strong>　<a href="https://doi.org/10.1145/3689031.3696075">HybridFlow: A Flexible and Efficient RLHF Framework</a></p>
+<p>用混合控制组织多个模型间的数据流，将各模型内部的并行计算交给分布式执行。3D-HybridEngine 处理同一策略在训练和生成间的布局切换。</p>
+<p><strong>读后验证</strong>　画出 actor 从训练布局切换到生成布局时，哪些参数需要跨卡移动。把切换时间和显存峰值分开记。</p>
+<p><a id="R0002"></a></p>
+<h3>R0002　RLHFuse　同步训练中有哪些阶段可以重叠？</h3>
+<p><strong>NSDI 2025</strong>　<a href="https://www.usenix.org/conference/nsdi25/presentation/zhong">Optimizing RLHF Training for Large Language Models with Stage Fusion</a></p>
+<p>按样本拆分生成与推理任务，让先完成的样本提前进入下游。训练阶段再按微批组织并行，减少流水线空闲。</p>
+<p><strong>读后验证</strong>　分开测生成尾部、打分和训练流水线的空闲率。若奖励服务已经饱和，重叠会把等待转移到哪里？</p>
+<p><a id="R0003"></a></p>
+<h3>R0003　Asynchronous RLHF　异步训练能容忍多旧的数据？</h3>
+<p><strong>ICLR 2025</strong>　<a href="https://openreview.net/forum?id=FhTAG591Ve">Asynchronous RLHF: Faster and More Efficient Off-Policy RL for Language Models</a></p>
+<p>拆开生成和学习，比较多种更新方法对旧策略样本的敏感性。在作者的实验中，在线 DPO 对偏离当前策略的数据较稳健。</p>
+<p><strong>读后验证</strong>　固定模型、数据和总生成量，按版本差分桶画质量曲线。不要直接外推到 GRPO。</p>
+<p><a id="R0004"></a></p>
+<h3>R0004　AReaL　长推理任务怎样让采样和更新并行？</h3>
+<p><strong>NeurIPS 2025</strong>　<a href="https://proceedings.neurips.cc/paper_files/paper/2025/hash/33c00862bfa29ac72ecf630a41e19352-Abstract-Conference.html">AREAL: A Large-Scale Asynchronous Reinforcement Learning System for Language Reasoning</a></p>
+<p>生成和训练独立推进，通过平衡两侧负载控制陈旧度，再用考虑陈旧样本的 PPO 变体稳定更新。数学与代码实验同时评估速度和最终效果。</p>
+<p><strong>读后验证</strong>　记录行为策略版本、训练版本和实际使用的概率。对照仅加异步和同时修正损失两种设置。</p>
+<p><a id="R0005"></a></p>
+<h3>R0005　RLinf　同一套执行模型如何服务推理和具身任务？</h3>
+<p><strong>OSDI 2026</strong>　<a href="https://www.usenix.org/conference/osdi26/presentation/yu-chao">RLinf: Flexible and Efficient Large-Scale Reinforcement Learning via Macro-to-Micro Flow Transformation</a></p>
+<p>M2Flow 沿时间和空间拆分高层工作流，再结合上下文切换、弹性流水线和实测开销重组执行计划。作者同时测试了推理与具身 RL。</p>
+<p><strong>读后验证</strong>　把环境、生成、训练三类工作分别标在时间线上。环境从毫秒变成秒时，原放置方案还能用吗？</p>
+<p><a id="R0006"></a></p>
+<h3>R0006　DistFlow　中心控制是否必须转发大张量？</h3>
+<p><strong>ICML 2026</strong>　<a href="https://proceedings.mlr.press/v306/wang26jl.html">DistFlow: A Fully Distributed RL Framework for Scalable and Efficient LLM Post-Training</a></p>
+<p>把任务派发和数据传输分开。分布式数据协调器按并行布局处理缓存、均衡与双缓冲，调度器按任务依赖图推进执行。</p>
+<p><strong>读后验证</strong>　测控制端消息量和张量传输字节数。增加 GPU 时，先饱和的是控制端还是网络？</p>
+<p><a id="R0007"></a></p>
+<h3>R0007　AReaL-DTA　同一提示下的多条轨迹能共享多少计算？</h3>
+<p><strong>ICML 2026</strong>　<a href="https://proceedings.mlr.press/v306/zhang26hr.html">AReaL-DTA: Dynamic Tree Attention for Efficient Reinforcement Learning of Large Language Models</a></p>
+<p>把共享前缀组织成树，前反向以深度优先方式遍历，一次只物化一条根到叶的路径。跨卡组批同时考虑各棵树的负载。</p>
+<p><strong>读后验证</strong>　比较独立序列、稠密拼接和树执行的峰值显存。验证共享前缀上的梯度累积与逐条基线一致。</p>
+<p><a id="R0008"></a></p>
+<h3>R0008　RollPacker　保留同步语义，能否少等慢样本？</h3>
+<p><strong>NSDI 2026</strong>　<a href="https://www.usenix.org/conference/nsdi26/presentation/gao-wei">RollPacker: Taming Long-Tail Rollouts for RL Post-Training with Tail Batching</a></p>
+<p>把容易产生长回复的提示集中到少数批次，再协调生成并行度、奖励资源与流式训练。收益依赖回复长度分布。</p>
+<p><strong>读后验证</strong>　固定提示集合，只改分桶顺序。比较每批最大长度、空闲 GPU 秒和组内奖励分布。</p>
+<p><a id="R0009"></a></p>
+<h3>R0009　Seer　如何降低同步生成的尾延迟？</h3>
+<p><strong>OSDI 2026</strong>　<a href="https://www.usenix.org/conference/osdi26/presentation/qin">Seer: Online Context Learning for Fast Synchronous LLM Reinforcement Learning</a></p>
+<p>结合分段生成、上下文感知调度与分组投机解码。论文分别报告 rollout 吞吐和长尾延迟，二者都只反映部分执行阶段。</p>
+<p><strong>读后验证</strong>　把生成耗时占整步的比例代入加速比公式，再和端到端实测对比。</p>
+<p><a id="R0010"></a></p>
+<h3>R0010　Weave　保持同步约束时，如何利用两个集群的空闲？</h3>
+<p><strong>OSDI 2026</strong>　<a href="https://www.usenix.org/conference/osdi26/presentation/wu-tianyuan">Weave: Efficient Co-Scheduling for Disaggregated RL Post-Training</a></p>
+<p>为分离式生成与训练安排多作业协同调度。组间规划放置，组内轮转执行，并把模型状态留在主机内存以降低切换成本。</p>
+<p><strong>读后验证</strong>　同时测总成本、单作业完成时间、服务目标达成率和主机内存占用。</p>
+<p><a id="R0011"></a></p>
+<h3>R0011　DynaRL　当瓶颈随训练变化，迁卡是否划算？</h3>
+<p><strong>OSDI 2026</strong>　<a href="https://www.usenix.org/conference/osdi26/presentation/wang-yuanqing">DynaRL: Flexible and Dynamic Scheduling of Large-Scale Reinforcement Learning Training</a></p>
+<p>用动态超图跟踪组件及依赖，结合资源迁移与数据路由，把富余 GPU 调到当前瓶颈。实验包括数学和智能体工作负载。</p>
+<p><strong>读后验证</strong>　只有未来节省的等待超过迁移和预热时间才有收益。用三段负载回放估计这个临界点。</p>
+<p><a id="R0012"></a></p>
+<h3>R0012　DistRS　验证服务需要对每条请求都同样快吗？</h3>
+<p><strong>NSDI 2026</strong>　<a href="https://www.usenix.org/conference/nsdi26/presentation/zhu-ruidong">DistRS: Disaggregated Reward Service for RLVR with Batch-Level Constraint</a></p>
+<p>利用训练在批次边界等待奖励的特性，按批次约束而非单请求延迟来分配资源，结合历史时长、优先级和超时调整。</p>
+<p><strong>读后验证</strong>　同时记录请求 P99 与训练实际等待奖励的秒数。二者改善幅度为什么不同？</p>
+<p><a id="R0013"></a></p>
+<h3>R0013　RollArt　多任务智能体怎样隔离慢环境？</h3>
+<p><strong>OSDI 2026</strong>　<a href="https://www.usenix.org/conference/osdi26/presentation/gao">RollArt: Disaggregated Multi-Task Agentic RL Training at Scale</a></p>
+<p>把多轮交互和评分解耦，无状态奖励可交给独立服务，再以有陈旧度上限的异步权重同步连接生成与训练。</p>
+<p><strong>读后验证</strong>　注入一个高延迟环境，观察其他任务是否继续推进，同时检查训练样本配比有无偏移。</p>
+<p><a id="R0014"></a></p>
+<h3>R0014　RLBoost　会被回收的 GPU 适合承担哪些工作？</h3>
+<p><strong>NSDI 2026</strong>　<a href="https://www.usenix.org/conference/nsdi26/presentation/wu-yongji">RLBoost: Harvesting Preemptible Cloud Resources for Cost-Efficient Reinforcement Learning on LLMs</a></p>
+<p>把部分生成负载交给可抢占资源，以拉取方式同步权重，并用 token 级回收与迁移减少被中断后的重复计算。</p>
+<p><strong>读后验证</strong>　按有效训练样本计费，纳入预热、重算、空置和传输成本。改变回收频率观察收益。</p>
+<p><a id="R0015"></a></p>
+<h3>R0015　RobustRL　故障发生后需要重启哪些角色？</h3>
+<p><strong>OSDI 2026</strong>　<a href="https://www.usenix.org/conference/osdi26/presentation/chen-zhenqian">RobustRL: Role-Based Fault Tolerance System for RL Post-Training</a></p>
+<p>按训练和生成角色设计不同恢复路径。训练可借助生成侧备用资源恢复，生成侧可隔离替换机器，随后重建权重同步通道。</p>
+<p><strong>读后验证</strong>　故障注入时核对优化器步数、策略版本、重复轨迹和丢失样本。仅恢复吞吐还不足以证明状态一致。</p>
+<p><a id="s2"></a></p>
+<h2>02 推理与策略更新</h2>
+<p>把训练配方、梯度估计和能力测量分开。DAPO 到 VinePPO 改变了训练信号，后三篇关于推理边界的工作则改变了如何解释结果。先画完整的 pass@k 曲线，再讨论能力是否扩展。</p>
+<p><a id="R0016"></a></p>
+<h3>R0016　DAPO / verl　怎样复现长链推理的大规模训练？</h3>
+<p><strong>NeurIPS 2025</strong>　<a href="https://proceedings.neurips.cc/paper_files/paper/2025/hash/a4277440d50f1f15d2cb4c14f7e0c0d2-Abstract-Conference.html">DAPO: An Open-Source LLM Reinforcement Learning System at Scale</a></p>
+<p>该 DAPO 指动态采样策略优化。作者基于 verl 开放训练实现和数据，在 Qwen2.5-32B 基座上报告 AIME 2024 结果。</p>
+<p><strong>读后验证</strong>　先复现每道题采多少条、哪些组进入更新、长度截断如何计分。按完整题名区分另一篇同名缩写论文。</p>
+<p><a id="R0017"></a></p>
+<h3>R0017　VinePPO　长答案只有终局奖励时，哪一步应该得分？</h3>
+<p><strong>ICML 2025</strong>　<a href="https://proceedings.mlr.press/v267/kazemnejad25a.html">VinePPO: Refining Credit Assignment in RL Training of LLMs</a></p>
+<p>在推理中间状态继续采样，用蒙特卡洛回报估计改进信用分配。作者在 MATH、GSM8K 比较了训练耗时和泛化。</p>
+<p><strong>读后验证</strong>　把额外分支的生成开销也计入总预算。比较相同训练精度下的测试精度。</p>
+<p><a id="R0018"></a></p>
+<h3>R0018　Noise-corrected GRPO　奖励偶尔判反会怎样扭曲组内优势？</h3>
+<p><strong>ICML 2026</strong>　<a href="https://proceedings.mlr.press/v306/mansouri26a.html">Noise-corrected GRPO: From Noisy Rewards to Unbiased Gradients</a></p>
+<p>把二值奖励错误建模为翻转噪声，估计翻转概率后修正 GRPO 与 Dr.GRPO 信号。无偏性依赖论文的噪声假设。</p>
+<p><strong>读后验证</strong>　分别注入独立翻转与随答案长度变化的错误，检查修正对方差和偏差的影响。</p>
+<p><a id="R0019"></a></p>
+<h3>R0019　Gradient Regularization　模型怎样利用奖励规则的漏洞？</h3>
+<p><strong>ICML 2026</strong>　<a href="https://proceedings.mlr.press/v306/ackermann26a.html">Gradient Regularization Mitigates Reward Hacking in Reinforcement Learning from Human Feedback and Verifiable Rewards</a></p>
+<p>研究奖励过优化与损失地形的关联，用有限差分近似显式梯度正则，在偏好、规则数学和模型裁判场景中与 KL 惩罚对照。</p>
+<p><strong>读后验证</strong>　并行记录训练奖励、独立验证正确率和格式合规率，找出三条曲线开始分离的时刻。</p>
+<p><a id="R0020"></a></p>
+<h3>R0020　RLVR 的能力边界　小采样预算下的提升能证明学会新解法吗？</h3>
+<p><strong>NeurIPS 2025</strong>　<a href="https://proceedings.neurips.cc/paper_files/paper/2025/hash/537d5aa768c2d534016a4d06f87bc8fb-Abstract-Conference.html">Does Reinforcement Learning Really Incentivize Reasoning Capacity in LLMs Beyond the Base Model?</a></p>
+<p>作者在多个基座和任务上扩大采样次数，观察到小预算收益可以伴随大预算优势消失，因而强调区分采样效率和解题覆盖面。</p>
+<p><strong>读后验证</strong>　对同一套题画基座与训练后模型的 pass@1、pass@8、pass@128。统一温度和最大长度。</p>
+<p><a id="R0021"></a></p>
+<h3>R0021　ProRL　训练足够久后，覆盖面会继续扩大吗？</h3>
+<p><strong>NeurIPS 2025</strong>　<a href="https://openreview.net/forum?id=YPsJha5HXQ">ProRL: Prolonged Reinforcement Learning Expands Reasoning Boundaries in Large Language Models</a></p>
+<p>结合 KL 控制、参考策略重置和多任务长训练。在作者的部分设置下，训练模型在大采样预算下仍有优势，结果与基座能力和时长有关。</p>
+<p><strong>读后验证</strong>　和上一篇对读。控制模型、训练步数、题目难度和采样预算，再看新增解题集合是否稳定。</p>
+<p><a id="R0022"></a></p>
+<h3>R0022　Primacy Bias in RLVR　为什么难题变好，整体成绩却可能不动？</h3>
+<p><strong>NeurIPS 2026</strong>　<a href="https://openreview.net/forum?id=iYqWuTaHph">On the Primacy Bias in RLVR Training</a></p>
+<p>从已有表征的偏好出发，区分原本擅长和不擅长的题目，分析混合数据中对旧技能的强化、困难样本学习与遗忘。</p>
+<p><strong>读后验证</strong>　用基座表现固定分桶，跟踪新解出和学后遗忘的题目数量，避免训练后重新分桶。</p>
+<p><a id="R0023"></a></p>
+<h3>R0023　Implicit Curriculum　难度没有人工排序，训练为何也会分阶段？</h3>
+<p><strong>ICML 2026</strong>　<a href="https://proceedings.mlr.press/v306/huang26bk.html">On the Emergence of Implicit Curriculum in RLVR Learning Dynamics</a></p>
+<p>理论分析把难度结构与隐式课程联系起来。平滑过渡可让易题帮助难题，难度断层则可能造成长平台，证据包括合成实验。</p>
+<p><strong>读后验证</strong>　在可控合成任务中移除一档中间难度，观察平台期。区分理论预测和真实大模型上的经验判断。</p>
+<p><a id="R0024"></a></p>
+<h3>R0024　TTRL　缺少标签能否在测试时继续学习？</h3>
+<p><strong>NeurIPS 2025</strong>　<a href="https://openreview.net/forum?id=VuVhgEiu20">TTRL: Test-Time Reinforcement Learning</a></p>
+<p>对同一题多次生成，通过多数投票产生学习信号，再用无标签测试输入更新策略。该评估允许模型在测试时适应。</p>
+<p><strong>读后验证</strong>　分开报告冻结模型、只投票和投票后更新三种协议，加入多数答案一致但错误的题目。</p>
+<p><a id="R0025"></a></p>
+<h3>R0025　DARTS　选择轨迹能否比单纯加速解码更省时？</h3>
+<p><strong>ICML 2026</strong>　<a href="https://proceedings.mlr.press/v306/wang26w.html">DARTS: Distribution-Aware Active Rollout Trajectory Shaping for Accelerating LLM Reinforcement Learning</a></p>
+<p>为每题分配额外探索预算，再按分布挑选轨迹，主动改变长度与不确定性分布，以减少长尾开销。</p>
+<p><strong>读后验证</strong>　把被丢弃的 token 也记入成本，按题目难度检查选样是否系统性排除了困难样本。</p>
+<p><a id="R0026"></a></p>
+<h3>R0026　ARRoL　生成到一半能否预测最终质量？</h3>
+<p><strong>ACL 2026</strong>　<a href="https://aclanthology.org/2026.acl-long.632/">Prune as You Generate: Online Rollout Pruning for Faster and Better RLVR</a></p>
+<p>训练质量预测头，在线剪掉部分低潜力轨迹，并为后续概率计算与策略更新重新组批。论文覆盖 GRPO 和 DAPO。</p>
+<p><strong>读后验证</strong>　保留小部分本来要剪掉的轨迹跑到结束，用它估计误剪率以及少数正确长解的损失。</p>
+<p><a id="s3"></a></p>
+<h2>03 多轮智能体</h2>
+<p>先决定哪些内容属于模型动作，哪些属于环境观测。评测时同时记任务成功率、交互轮次、工具失败和每次成功成本。下一步再考虑怎样把迟来的奖励分回各轮。</p>
+<p><a id="R0027"></a></p>
+<h3>R0027　LMRL Gym　怎么判断模型学会了多轮决策？</h3>
+<p><strong>ICML 2025</strong>　<a href="https://proceedings.mlr.press/v267/abdulhai25a.html">LMRL Gym: Benchmarks for Multi-Turn Reinforcement Learning with Language Models</a></p>
+<p>构建三个对话任务和五个强化学习能力测试，提供离线价值方法和在线策略方法的实验入口。</p>
+<p><strong>读后验证</strong>　先复现单个文字游戏。缓存完整对话、每轮动作和奖励，比较同一策略在一步与多步目标上的差异。</p>
+<p><a id="R0028"></a></p>
+<h3>R0028　WebRL　网络任务缺少反馈时，训练题从哪来？</h3>
+<p><strong>ICLR 2025</strong>　<a href="https://openreview.net/forum?id=oVKEAFjEqv">WebRL: Training LLM Web Agents via Self-Evolving Online Curriculum Reinforcement Learning</a></p>
+<p>从失败尝试生成新任务，配合结果奖励模型和自适应更新形成在线课程。作者在 WebArena-Lite 上评估开源模型。</p>
+<p><strong>读后验证</strong>　将课程生成的收益与奖励模型变更拆开，保留固定站点和任务集检验泛化。</p>
+<p><a id="R0029"></a></p>
+<h3>R0029　SWE-RL　软件演化记录能提供什么监督？</h3>
+<p><strong>NeurIPS 2025</strong>　<a href="https://openreview.net/forum?id=ULblO61XZ0">SWE-RL: Advancing LLM Reasoning via Reinforcement Learning on Open Software Evolution</a></p>
+<p>利用开源项目历史和轻量的规则相似度奖励学习解决问题的过程，并评估训练后在其他任务上的迁移。</p>
+<p><strong>读后验证</strong>　按仓库与时间隔离测试数据。对比补丁相似度和通过独立测试的比例。</p>
+<p><a id="R0030"></a></p>
+<h3>R0030　ReTool　模型怎样学会何时调用代码解释器？</h3>
+<p><strong>ICLR 2026</strong>　<a href="https://openreview.net/forum?id=tRk1nofSmz">ReTool: Reinforcement Learning for Strategic Tool Use in LLMs</a></p>
+<p>在长推理中交错执行代码并注入实时结果，允许同一条 rollout 多次调用工具，用最终结果指导策略。</p>
+<p><strong>读后验证</strong>　把代码输出标为环境观测并检查损失掩码。统一工具预算，分别统计无效调用和纠错成功率。</p>
+<p><a id="R0031"></a></p>
+<h3>R0031　EMPO　没有廉价在线 GUI 环境，如何缓解历史偏差？</h3>
+<p><strong>ACL 2026</strong>　<a href="https://aclanthology.org/2026.acl-long.428/">Experience-driven Multi-turn Reinforcement Learning for GUI Agents</a></p>
+<p>用专家轨迹提供环境经验，让策略在多轮生成中构造自己的动作历史。论文把离线评估与真实环境表现进行比较。</p>
+<p><strong>读后验证</strong>　检查策略离开演示路径后如何处理观察与评分。把离线指标的相关性与真实成功率分开报告。</p>
+<p><a id="s4"></a></p>
+<h2>04 机器人与具身控制</h2>
+<p>训练样本可能来自人、仿真、专用策略或真实设备。把环境交互成本放入对照表，分别看策略适配、数据生成和仿真误差。实机结果与仿真分数要分列。</p>
+<p><a id="R0032"></a></p>
+<h3>R0032　DSRL　无需修改扩散策略权重，能否继续在线改进？</h3>
+<p><strong>CoRL 2025</strong>　<a href="https://proceedings.mlr.press/v305/wagenmaker25a.html">Steering Your Diffusion Policy with Latent Space Reinforcement Learning</a></p>
+<p>保留行为克隆策略，在扩散模型的潜在噪声空间用 RL 学习引导策略。实验涵盖仿真与真实机器人。</p>
+<p><strong>读后验证</strong>　固定预训练策略，比较学习潜变量和直接微调需要的环境交互数，并检查失败模式。</p>
+<p><a id="R0033"></a></p>
+<h3>R0033　RLDG　专用策略的经验能否帮助通用机器人？</h3>
+<p><strong>RSS 2025</strong>　<a href="https://www.roboticsproceedings.org/rss21/p028.html">RLDG: Robotic Generalist Policy Distillation via Reinforcement Learning</a></p>
+<p>用 RL 策略收集操作数据，再微调通用策略。作者在连接器插入、装配等实机任务上分析动作分布和状态覆盖。</p>
+<p><strong>读后验证</strong>　同样数量的轨迹下匹配任务与初始状态，分解示范质量和覆盖范围的贡献。</p>
+<p><a id="R0034"></a></p>
+<h3>R0034　SimpleVLA-RL　终局奖励能否改善长时序动作规划？</h3>
+<p><strong>ICLR 2026</strong>　<a href="https://openreview.net/forum?id=TQhSodCM4r">SimpleVLA-RL: Scaling VLA Training via Reinforcement Learning</a></p>
+<p>把结果反馈引入视觉语言动作模型训练，结合探索策略，在 LIBERO、RoboTwin 及真实任务上与监督微调比较。</p>
+<p><strong>读后验证</strong>　分别检查新物体、新初始状态和更长动作序列，记录成功率之外的重置成本。</p>
+<p><a id="R0035"></a></p>
+<h3>R0035　视觉灵巧操作　多指操作怎样从模拟器迁移到未见物体？</h3>
+<p><strong>CoRL 2025</strong>　<a href="https://proceedings.mlr.press/v305/lin25c.html">Sim-to-Real Reinforcement Learning for Vision-Based Dexterous Manipulation on Humanoids</a></p>
+<p>围绕接触和物体目标设计奖励，结合分阶段策略蒸馏与多种物体表示，研究视觉策略的仿真到现实迁移。</p>
+<p><strong>读后验证</strong>　逐项去掉接触奖励、蒸馏或增强，观察未见物体成功率与接触错误类型。</p>
+<p><a id="R0036"></a></p>
+<h3>R0036　asRoBallet　球形底盘的仿真误差来自哪里？</h3>
+<p><strong>RSS 2026</strong>　<a href="https://www.roboticsproceedings.org/rss22/p105.html">asRoBallet: Closing the Sim2Real Gap via Friction-Aware Reinforcement Learning for Underactuated Spherical Dynamics</a></p>
+<p>显式建模全向轮滚子、球体和地面的接触，结合摩擦感知的强化学习，测试人形球形底盘的仿真迁移。</p>
+<p><strong>读后验证</strong>　先在仿真中扫描摩擦、延时和抖动，检查策略最先失效的区间，避免将单个硬件平台的结果泛化。</p>
+<p><a id="s5"></a></p>
+<h2>05 离线学习、世界模型与安全</h2>
+<p>先判断数据是否覆盖待评估策略，再讨论模型误差和规划。真实回报的分布、模型对未见状态的信心、执行时的安全限制对应三个不同问题。</p>
+<p><a id="R0037"></a></p>
+<h3>R0037　回报分布估计 EBRM　没有新交互，能估计回报分布吗？</h3>
+<p><strong>AISTATS 2025</strong>　<a href="https://proceedings.mlr.press/v258/hong25c.html">Distributional Off-policy Evaluation with Bellman Residual Minimization</a></p>
+<p>用期望意义下的统计距离刻画分布误差，构造能量 Bellman 残差最小化方法，目标是估计完整回报分布。</p>
+<p><strong>读后验证</strong>　比较均值相近而低分位差异明显的两种策略。行为数据覆盖不足时分别观察均值和尾部误差。</p>
+<p><a id="R0038"></a></p>
+<h3>R0038　贝叶斯自适应树搜索　离线数据无法区分多个环境模型怎么办？</h3>
+<p><strong>ICLR 2026</strong>　<a href="https://openreview.net/forum?id=UmCzGf4qNh">Bayes Adaptive Monte Carlo Tree Search for Offline Model-based Reinforcement Learning</a></p>
+<p>把模型不确定性纳入贝叶斯自适应决策过程，在规划阶段通过树搜索增加计算量。论文覆盖 D4RL 与随机控制任务。</p>
+<p><strong>读后验证</strong>　固定数据与模型，扫描搜索预算。如果模型集合遗漏真实环境，更多搜索是否仍有益？</p>
+<p><a id="R0039"></a></p>
+<h3>R0039　乐观 Thompson 采样　探索时怎样同时处理状态和奖励的不确定性？</h3>
+<p><strong>ICLR 2025</strong>　<a href="https://openreview.net/forum?id=Ian00SaFHg">Efficient Model-Based Reinforcement Learning Through Optimistic Thompson Sampling</a></p>
+<p>通过联合信念连接状态变化与奖励，构造基于 Thompson 采样的乐观探索机制，研究基于模型的样本效率。</p>
+<p><strong>读后验证</strong>　构造奖励与转移强相关的环境，对照独立估计与联合估计。</p>
+<p><a id="R0040"></a></p>
+<h3>R0040　世界模型与平坦极小值　预测误差接近时，哪个世界模型更适合控制？</h3>
+<p><strong>NeurIPS 2025</strong>　<a href="https://openreview.net/forum?id=vcB1OwtWUZ">Improving Model-Based Reinforcement Learning by Converging to Flatter Minima</a></p>
+<p>在世界模型训练中加入锐度感知最小化，保持规划器和策略组件不变。作者把锐度与价值估计误差联系起来。</p>
+<p><strong>读后验证</strong>　同一验证误差下比较长时滚动误差、价值偏差与策略回报，检查三个指标是否一致。</p>
+<p><a id="R0041"></a></p>
+<h3>R0041　可解释的安全屏障　安全层为什么拒绝某个动作？</h3>
+<p><strong>NeurIPS 2025</strong>　<a href="https://openreview.net/forum?id=l6hAqx4eoB">Explainably Safe Reinforcement Learning</a></p>
+<p>用层级决策树表示可能允许多个动作的屏障，结合世界模型提供逐层案例解释，帮助理解安全干预。</p>
+<p><strong>读后验证</strong>　分别评估解释忠实度、规则复杂度和违规率。更短的解释是否保留关键限制？</p>
+<p><a id="s6"></a></p>
+<h2>06 多智能体与博弈</h2>
+<p>合作智能体的问题常在局部决策和联合目标之间。对抗场景还要处理对手变化、私有信息和均衡选择。阅读时标明训练与执行分别可以看到哪些变量。</p>
+<p><a id="R0042"></a></p>
+<h3>R0042　DoF　多个局部扩散策略如何保留团队协作？</h3>
+<p><strong>ICLR 2025</strong>　<a href="https://openreview.net/forum?id=OTFKVkxSlL">DoF: A Diffusion Factorization Framework for Offline Multi-Agent Reinforcement Learning</a></p>
+<p>把个体与全局一致性的思想推广到分布层面，通过噪声分解连接集中式生成和多个局部策略，面向离线协作学习。</p>
+<p><strong>读后验证</strong>　比较联合动作分布，检查只改善各智能体边缘分布时是否丢失协调。</p>
+<p><a id="R0043"></a></p>
+<h3>R0043　QFIX　为什么满足贪心一致性仍可能表达力不足？</h3>
+<p><strong>RLC 2026</strong>　<a href="https://rlj.org/papers/baisero2026fixing">Fixing Incomplete Value Function Decomposition for Multi-Agent Reinforcement Learning</a></p>
+<p>从个体最优与联合最优一致的价值函数集合出发，加入轻量修正层扩充已有混合器的表达能力。实验包含 SMACv2 和 Overcooked。</p>
+<p><strong>读后验证</strong>　先用一个双智能体收益矩阵检查可表示性，再比较参数量、训练方差和回报。</p>
+<p><a id="R0044"></a></p>
+<h3>R0044　CAIC　智能体共享通信信道，延迟为何随策略变化？</h3>
+<p><strong>UAI 2026</strong>　<a href="https://proceedings.mlr.press/v337/li26h.html">CAIC: Congestion-Aware Intent Communication for Multi-Agent Reinforcement Learning</a></p>
+<p>把信道竞争产生的排队显式建模，用未来轨迹预测编码意图，再融合异步到达的信息。</p>
+<p><strong>读后验证</strong>　对比固定随机延时和真实队列延时，控制相同带宽，观察通信量与团队得分。</p>
+<p><a id="R0045"></a></p>
+<h3>R0045　RQRE-OVI　均衡不唯一时怎样分析策略的稳定性？</h3>
+<p><strong>RLC 2026</strong>　<a href="https://rlj.org/papers/gonzales2026strategically">Strategically Robust Multi-Agent Reinforcement Learning with Linear Function Approximation</a></p>
+<p>在风险敏感与有限理性假设下研究量化响应均衡，用带乐观估计的价值迭代和线性函数近似给出有限样本分析。</p>
+<p><strong>读后验证</strong>　列出均衡唯一性需要的条件。改变风险偏好时，均衡与样本需求怎样变化？</p>
+<p><a id="R0046"></a></p>
+<h3>R0046　NashDreamer　看不到对手私有信息时怎样学习环境模型？</h3>
+<p><strong>NeurIPS 2026</strong>　<a href="https://openreview.net/forum?id=bTFUsffZ8O">NashDreamer: Model-Based Reinforcement Learning for Zero-Sum Imperfect-Information Games</a></p>
+<p>针对双人零和不完全信息博弈，用集中式递归状态空间模型分离环境动态和玩家策略影响，讨论可辨识性。</p>
+<p><strong>读后验证</strong>　画训练与执行信息集，检查部署时策略是否依赖训练中才可见的变量。</p>
+<p><a id="s7"></a></p>
+<h2>07 理论与风险</h2>
+<p>读界的时候把回报定义、交互模型、状态动作空间、置信度和误差单位写在同一页。同样叫样本复杂度，不同观测条件下的量级通常不能直接比较。</p>
+<p><a id="R0047"></a></p>
+<h3>R0047　乐观 Q-learning　平均奖励与分回合问题能否用同一算法处理？</h3>
+<p><strong>COLT 2025</strong>　<a href="https://proceedings.mlr.press/v291/agrawal25a.html">Optimistic Q-learning for average reward and episodic reinforcement learning extended abstract</a></p>
+<p>在表格型环境中研究乐观 Q-learning，把两类设置放在共同的遗憾最小化分析中。会议条目是扩展摘要。</p>
+<p><strong>读后验证</strong>　对齐长期平均奖励与有限回合的比较基准，再核对保证依赖的时间尺度。</p>
+<p><a id="R0048"></a></p>
+<h3>R0048　分布遗憾界　期望遗憾相同，尾部风险会一样吗？</h3>
+<p><strong>COLT 2026</strong>　<a href="https://proceedings.mlr.press/v336/lee26b.html">Unified Framework of Distributional Regret in Multi-Armed Bandits and Reinforcement Learning</a></p>
+<p>通过可调探索奖励的 UCBVI 类方法，分析跨置信水平的遗憾分布，并给出依赖间隔和不依赖间隔的界。</p>
+<p><strong>读后验证</strong>　固定预算多次运行，画出均值与高分位数。区分对所有置信水平成立与对所有时刻成立。</p>
+<p><a id="R0049"></a></p>
+<h3>R0049　鲁棒平均奖励　不确定集怎样改变长期回报优化？</h3>
+<p><strong>UAI 2026</strong>　<a href="https://proceedings.mlr.press/v337/xu26d.html">Efficient Q-Learning and Actor–Critic Methods for Robust Average-Reward Reinforcement Learning.</a></p>
+<p>在多种转移不确定集下分析鲁棒 Bellman 算子，借助半范数收缩建立 Q-learning 与 actor-critic 的学习保证。</p>
+<p><strong>读后验证</strong>　分别写下污染、全变差和 Wasserstein 集合允许的扰动，核对收缩性依赖哪些假设。</p></main></body></html>

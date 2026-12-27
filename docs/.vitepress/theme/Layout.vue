@@ -93,6 +93,9 @@ const heading = computed(()=>home.value?'最近更新':archive.value?(topic.valu
             <BookOpen/><strong>{{manual.title}}</strong><span>查看目录</span>
           </a>
         </template>
+        <a v-if="view==='papers'" class="manual-banner" :href="withBase('/rl-papers/')" target="_blank" rel="noopener">
+          <Search :size="18"/><strong>强化学习论文库 · 2025–2026</strong><span>检索论文 ↗</span>
+        </a>
         <a class="entry" v-for="e in (home?recent.slice(0,5):matches)" :key="e.url" :href="withBase(e.url)">
           <img :src="art(e.cover||'valley')" width="144" height="90" alt="" loading="lazy">
           <div>
@@ -107,6 +110,7 @@ const heading = computed(()=>home.value?'最近更新':archive.value?(topic.valu
       <aside class="rail">
         <section class="side">
           <h2><FolderOpen/>主题分类</h2>
+          <a :href="withBase('/rl-papers/')" target="_blank" rel="noopener"><Search style="color:var(--hot)"/>强化学习论文检索<span>5,495</span></a>
           <a v-for="t in topics" :key="t.name" :href="withBase(topicURL(t.name))" :class="{selected:t.name===topic}" @click="topic=t.name;filter=''">
             <component :is="t.icon" :style="{color:t.color}"/>{{t.name}}<span>{{t.count}}</span>
           </a>

@@ -1,0 +1,121 @@
+<!DOCTYPE html><html lang="zh-CN"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>从论文到实验的五组对读</title><style>.downloads{display:flex;gap:8px 19px;flex-wrap:wrap;align-items:center;font-size:14px;line-height:1.6;margin:18px 0}.downloads a{color:#05635f;text-decoration:none}.downloads a:hover{text-decoration:underline}.downloads a:last-child{font-weight:700}body{font:17px/1.88 "Segoe UI","Microsoft YaHei",sans-serif;margin:0 auto;padding:12px 6vw 72px;max-width:900px;color:#192f3a;overflow-wrap:anywhere}h1,h2,h3{line-height:1.45;margin-top:1.6em}h1{font-size:clamp(26px,4vw,34px)}h2{font-size:23px;border-top:1px solid #dde8e9;padding-top:25px}a{color:#05635f;text-underline-offset:4px}table{display:block;overflow:auto;border-collapse:collapse;font-size:15px}td,th{border:1px solid #dee7e5;min-width:6em;padding:6px 10px}th,pre{background:#f1f7f7}pre{padding:16px;white-space:pre-wrap}html{scroll-padding-top:14px}</style></head><body><div class="downloads"><a href="./">← 论文检索</a><a href="README.html">阅读路线</a><a href="guide.html">49 篇导读</a><a href="reading.html">五组对读</a><a href="coverage.html">来源与口径</a><a href="RL-Papers.xlsx" download>Excel</a><a href="papers.bib" download>BibTeX</a><a href="RL-Papers-2025-2026.zip" download>下载完整资料包 ↓</a></div><main><h1>从论文到实验的五组对读</h1>
+<p><a href="README.html">返回目录</a>　/　<a href="guide.html">逐篇导读</a>　/　<a href="coverage.html">查看统计</a></p>
+<p>这些对比按相同问题组织，实验方案和算例供复现时使用。论文里的测量对象、模型和硬件有差异，文中没有把跨论文的峰值加速比排成名次。</p>
+<h2>1. 生成太慢，改调度还是改训练语义？</h2>
+<p>假设每步有 8 条回答，7 条用时 10 秒，另一条用时 80 秒。若每条独占一张卡且完成后等齐，8 张卡共占用 640 卡秒，有效生成仅 150 卡秒。这个简化例子说明，平均生成时长无法直接预测同步步时。实际系统有连续组批和资源复用，需要看执行时间线。</p>
+<table>
+<thead>
+<tr>
+<th>路线</th>
+<th>论文做法</th>
+<th>需要另外验证的代价</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>批内外调度</td>
+<td><a href="https://www.usenix.org/conference/nsdi26/presentation/gao-wei">RollPacker</a> 把可能生成长回复的提示集中到少数轮次</td>
+<td>长度估计误差，以及难题集中出现对批次方差的影响</td>
+</tr>
+<tr>
+<td>阶段重叠</td>
+<td><a href="https://www.usenix.org/conference/nsdi25/presentation/zhong">RLHFuse</a> 让已完成生成的样本提前进入后续计算</td>
+<td>下游打分是否同时到达容量上限</td>
+</tr>
+<tr>
+<td>允许旧样本</td>
+<td><a href="https://proceedings.neurips.cc/paper_files/paper/2025/hash/33c00862bfa29ac72ecf630a41e19352-Abstract-Conference.html">AReaL</a> 协调两侧负载，并调整陈旧样本的使用方式</td>
+<td>旧策略动作概率是否可追溯，剪裁比例与梯度方差是否变差</td>
+</tr>
+<tr>
+<td>提前结束部分轨迹</td>
+<td><a href="https://aclanthology.org/2026.acl-long.428/">ARRoL</a> 用部分输出预测最终质量</td>
+<td>被提前结束的长轨迹中有多少本可解对</td>
+</tr>
+</tbody>
+</table>
+<p><strong>实验建议</strong>　同一组提示回放三次，记录入队、首 token、末 token、奖励返回和更新完成时间。先在固定轨迹下比较系统调度，再单独做会改变轨迹分布的在线训练。记录 p50、p95、p99、每秒可用轨迹数和达到目标精度所需的 GPU 小时。提前结束的样本同样消耗算力，应计入成本。</p>
+<h2>2. 哪些瓶颈值得为它改并行布局？</h2>
+<p><a href="https://doi.org/10.1145/3689031.3696075">HybridFlow</a> 提供跨模型编排和模型内分布式执行的分工。<a href="https://www.usenix.org/conference/osdi26/presentation/yu-chao">RLinf</a> 进一步讨论工作流怎样拆开并重组。<a href="https://proceedings.mlr.press/v306/wang26jl.html">DistFlow</a> 研究控制调度与张量数据传输的分离。<a href="https://proceedings.mlr.press/v306/zhang26hr.html">AReaL-DTA</a> 则把优化推进训练内核附近，在多个回答之间共享前缀计算。</p>
+<p>把一次更新拆成四笔账。</p>
+<ol>
+<li><strong>生成</strong>记录有效 token、最长回答和 KV 缓存峰值。对有工具的任务单独计环境等待。</li>
+<li><strong>搬运</strong>记录每轮权重重排的字节数、重复副本数和跨节点流量。保存训练与生成两侧的 TP、PP、DP 布局。</li>
+<li><strong>更新</strong>记录微批次数、有效训练 token、优化器耗时和流水线气泡。做前缀共享时，逐项核对 token 掩码、归一化分母和梯度。</li>
+<li><strong>恢复</strong>记录故障后的回滚步数、重复消费的样本和恢复通信所需时间。用 <a href="https://www.usenix.org/conference/osdi26/presentation/chen-zhenqian">RobustRL</a> 的角色划分检查是否可以局部恢复。</li>
+</ol>
+<p><strong>算例</strong>　若生成占整步的 60%，其余阶段不变且无重叠，生成吞吐翻倍只会让总步时从 100 降到 70，整步约快 1.43 倍。如果重排和通信又多花 10，整步加速只有 1.25 倍。若有重叠，应从执行时间线重算关键路径。</p>
+<h2>3. RLVR 究竟提高了哪种能力？</h2>
+<p><a href="https://proceedings.neurips.cc/paper_files/paper/2025/hash/537d5aa768c2d534016a4d06f87bc8fb-Abstract-Conference.html">能力边界研究</a> 指出部分模型在低采样预算的收益到高预算时会缩小。<a href="https://openreview.net/forum?id=YPsJha5HXQ">ProRL</a> 在延长训练并控制参考策略等条件下观察到覆盖面增加。<a href="https://openreview.net/forum?id=iYqWuTaHph">Primacy Bias</a> 提醒读者分开看原本就会的题、原本不会的题和训练后的遗忘。</p>
+<p>对同一个问题，假设每次独立采样答对概率为 p，则 k 次至少答对一次的概率为 1 − (1 − p)ᵏ。当 p 从 0.1 增至 0.3，pass@1 相差 20 个百分点。到了 k=64，两者都接近 1。即使正确率大幅增加，可解题目集合也可能几乎不变。</p>
+<p>实际复现应对每道题先估计，再跨题平均。若同一题采样 n 次，正确 c 次，可用 1 − C(n−c,k)/C(n,k) 估计 pass@k，其中 k ≤ n，n−c &lt; k 时分子取零。不要把所有题的平均正确率直接代入单题公式。为基座和训练后模型固定解码参数、最大输出长度、验证器及重复运行次数。另报每题 token 成本，因为相同 k 不保证相同计算量。</p>
+<table>
+<thead>
+<tr>
+<th>在固定预算下看到的现象</th>
+<th>仍需检查</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>pass@1 上升，大 k 基本持平</td>
+<td>是否更容易抽到已有正确路径</td>
+</tr>
+<tr>
+<td>大 k 也上升</td>
+<td>用新题、独立验证器和更大基座采样预算排除偶然漏采</td>
+</tr>
+<tr>
+<td>平均值持平，困难题上升</td>
+<td>统计容易题被遗忘的数量，按基座能力分桶</td>
+</tr>
+<tr>
+<td>训练奖励上升，独立正确率下降</td>
+<td>对读 <a href="https://proceedings.mlr.press/v306/mansouri26a.html">奖励噪声修正</a> 和 <a href="https://proceedings.mlr.press/v306/ackermann26a.html">奖励过优化</a>，区分随机误判与系统性利用评分漏洞</td>
+</tr>
+</tbody>
+</table>
+<h2>4. 多轮 Agent 与机器人有哪些共同的训练问题？</h2>
+<p><a href="https://proceedings.mlr.press/v267/abdulhai25a.html">LMRL Gym</a> 将语言交互组织为多轮决策。<a href="https://openreview.net/forum?id=tRk1nofSmz">ReTool</a> 把实时工具执行引入轨迹。<a href="https://www.roboticsproceedings.org/rss21/p028.html">RLDG</a> 用专用策略产生训练数据。<a href="https://proceedings.mlr.press/v305/wagenmaker25a.html">DSRL</a> 在已有扩散策略的潜变量上继续优化。四篇的共同问题是数据来自谁、策略能控制什么，以及失败后能否以相同成本重新采样。</p>
+<p>建议把一条轨迹存为一组可追溯的事件。每条事件至少区分轨迹 ID、轮次、策略版本、观测、模型动作、奖励、终止原因和耗时。在语言任务中把工具输出与模型生成分开。在机器人任务中把仿真步、真实交互和人工重置分开。把环境失败单独标记，避免把环境超时一律归为策略选择错误。</p>
+<h2>5. 为什么学系统也要读离线评估与探索理论？</h2>
+<p>异步训练中用旧策略产生的样本，并不自动满足离线学习的所有假设。<a href="https://proceedings.mlr.press/v258/hong25c.html">EBRM</a> 关心从行为数据估计目标策略的回报分布，<a href="https://openreview.net/forum?id=UmCzGf4qNh">贝叶斯自适应树搜索</a> 关心多个模型在静态数据上都解释得通时如何规划，<a href="https://proceedings.mlr.press/v336/lee26b.html">分布遗憾界</a> 关心学习过程在不同置信水平上的损失。三者的随机变量和数据来源不同。</p>
+<p>一个能落地的对照是固定总生成量，设置同步、轻度陈旧和较大版本差三组，分别记录行为概率缺失率、重要性权重分位数、各难度桶覆盖率和跨随机种子波动。若难题从采样结果中消失，单纯降低权重方差无法补回这些样本。</p>
+<h2>和已有手册一起用</h2>
+<table>
+<thead>
+<tr>
+<th>已有章节</th>
+<th>配合阅读</th>
+<th>看代码时要追踪的对象</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>RL Infra 第 15 章 verl</td>
+<td>R0001、R0016、R0017</td>
+<td>训练批从生成进入更新时的重排、分组与掩码</td>
+</tr>
+<tr>
+<td>RL Infra 第 16 章 AReaL</td>
+<td>R0003、R0004、R0007</td>
+<td>采样与学习版本、共享前缀、权重同步边界</td>
+</tr>
+<tr>
+<td>RL Infra 第 17 章 slime</td>
+<td>R0008、R0012、R0013</td>
+<td>作为对照，查找生成调度、奖励回调与失败隔离。未把未核实的同名论文计入</td>
+</tr>
+<tr>
+<td>RL Infra 第 18 章 RLinf</td>
+<td>R0005、R0010、R0011</td>
+<td>工作流拆分、设备分配、资源迁移开销</td>
+</tr>
+<tr>
+<td>Megatron 第 7、9、17、19 章</td>
+<td>R0001、R0006、R0007、R0015</td>
+<td>张量并行、流水线、端到端计时和恢复后训练状态</td>
+</tr>
+</tbody>
+</table>
+<p>表中的编号指<a href="guide.html">中文导读</a>。框架实现会随版本演进，阅读代码时记录实际 commit 和运行配置。</p></main></body></html>
