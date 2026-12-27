@@ -37,4 +37,12 @@
 - `scripts/art.mjs` 生成像素插画，运行 `npm run art` 会覆盖对应文件。
 - `.github/workflows/pages.yml` 负责在 main 分支收到提交后自动构建和发布。
 
+## RL Infra 学习手册
+
+[在线目录](https://jinyan-miu.github.io/rl-infra/) 收录 23 篇文章。[第 20 篇](https://jinyan-miu.github.io/rl-infra/20-labs.html) 可直接操作四个实验。
+
+- 网站正文放在 `docs/rl-infra/`，第 01 至 23 篇按文件名和 `chapter` 字段排序，学习路线在 `index.md`。
+- 分组和目录在 `docs/.vitepress/theme/collection.js`、`Guide.vue`。实验界面在 `GuideLab.vue`，计算逻辑在 `docs/rl-infra/lab-core.js`。
+- `docs/public/rl-kit/` 里的 PDF、离线阅读页、实验脚本和 ZIP 是原手册的发布快照。修改网页正文后，这些下载文件需要单独更新。
+
 在另一台电脑开发时，安装 Node.js 24 与 Git，克隆仓库，运行 `npm ci` 和 `npm run dev`。完整检查用 `npm run build`。发布脚本只面向该个人站的 main 分支。
