@@ -2,16 +2,18 @@
 import { computed } from 'vue'
 import { useData, withBase } from 'vitepress'
 import { Library, BookOpen, FileText, Download, FlaskConical, List, BookOpenText } from 'lucide-vue-next'
-import { chapters, manual, parts, numberLabel } from './collection'
+import { numberLabel } from './collection'
 
+const {manual}=defineProps({manual:{type:Object,required:true}})
+const {chapters,parts}=manual
 const {frontmatter:fm,page}=useData()
 const n=computed(()=>fm.value.chapter||0)
 const currentPart=computed(()=>parts.find(p=>p.items.some(item=>item.chapter===n.value)))
 const previous=computed(()=>chapters[n.value-2]||manual)
 const next=computed(()=>chapters[n.value]||manual)
-const pdf=withBase('/rl-kit/RL-Infra-Guide.pdf')
-const zip=withBase('/rl-kit/RL-Infra-Study-Kit.zip')
-const reader=withBase('/rl-kit/reader.html')
+const pdf=withBase(manual.kit+manual.pdf)
+const zip=withBase(manual.kit+manual.zip)
+const reader=withBase(manual.kit+'reader.html')
 </script>
 
 <template>
@@ -19,14 +21,14 @@ const reader=withBase('/rl-kit/reader.html')
     <header class="guide-intro">
       <div>
         <div class="guide-tag"><Library :size="18"/>知识库 · 系列课程</div>
-        <h1>RL Infra 学习手册</h1>
-        <p>跟着一条训练样本，从生成、判分和梯度更新，一路追踪到新权重回到推理端。全册 {{chapters.length}} 篇，含四个框架的源码导读和四个交互实验。</p>
+        <h1>{{manual.title}}</h1>
+        <p>{{manual.intro}}</p>
         <div class="actions">
           <a class="btn primary" :href="withBase(chapters[0].url)"><BookOpen/>开始阅读</a>
           <a class="btn" :href="withBase(chapters[19].url)"><FlaskConical/>动手实验</a>
         </div>
       </div>
-      <img :src="withBase('/art/alpine.png')" alt="" width="288" height="180">
+      <img :src="withBase('/art/'+manual.cover+'.png')" alt="" width="288" height="180">
     </header>
     <div class="layout reading">
       <article class="guide-main">
@@ -38,14 +40,14 @@ const reader=withBase('/rl-kit/reader.html')
         </section>
         <section id="plan">
           <h2><i class="accent"></i>学习路线</h2>
-          <p>建议具备基本 Python、概率与深度学习常识。遇到不熟悉的缩写，可以随时翻阅<a :href="withBase(chapters[21].url)">术语速查与自测</a>。</p>
+          <p>建议具备基本 Python、概率与深度学习常识。遇到不熟悉的缩写，可以随时翻阅<a :href="withBase(chapters[21].url)">{{chapters[21].title}}</a>。</p>
           <Content class="prose"/>
         </section>
       </article>
       <aside class="rail">
         <div class="side guide-links">
           <h2><Download/>配套资料</h2>
-          <a :href="pdf" target="_blank" rel="noopener"><FileText/>阅读 PDF<span>54 页</span></a>
+          <a :href="pdf" target="_blank" rel="noopener"><FileText/>阅读 PDF<span>{{manual.pages}} 页</span></a>
           <a :href="zip" download><Download/>下载完整资料包<span>ZIP</span></a>
           <a :href="reader" target="_blank" rel="noopener"><BookOpenText/>打开离线阅读版</a>
         </div>
@@ -60,7 +62,7 @@ const reader=withBase('/rl-kit/reader.html')
   <div v-else class="layout reading guide-chapter">
     <article>
       <div class="section-head crumb">
-        <a class="back" :href="withBase(manual.url)"><Library :size="17"/>RL Infra 学习手册</a>
+        <a class="back" :href="withBase(manual.url)"><Library :size="17"/>{{manual.title}}</a>
         <span>第 {{numberLabel(n)}} 篇 / 共 {{chapters.length}} 篇</span>
       </div>
       <h1>{{fm.title}}</h1>

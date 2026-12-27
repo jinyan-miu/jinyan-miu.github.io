@@ -3,7 +3,7 @@ import { computed, onMounted, onUnmounted, ref, watch } from 'vue'
 import { useData, useRoute, withBase } from 'vitepress'
 import { Search, Sun, Moon, Menu, X, BookOpen, UserRound, CalendarDays, FolderOpen, History, SquareTerminal, PanelLeft, Hash } from 'lucide-vue-next'
 import { profile } from '../../profile'
-import { entries, topics, link, sections, topicURL, recent, manual, chapters, numberLabel } from './collection'
+import { entries, topics, link, sections, topicURL, recent, manuals, numberLabel } from './collection'
 import Guide from './Guide.vue'
 import Find from './Find.vue'
 import Projects from './Projects.vue'
@@ -11,7 +11,8 @@ import Projects from './Projects.vue'
 const { frontmatter: fm, page, isDark } = useData()
 const route = useRoute()
 const view = computed(()=> page.value.isNotFound ? '404' : fm.value.view || 'article')
-const active = computed(()=> fm.value.chapter?'guide':fm.value.type || view.value)
+const book = computed(()=>manuals.find(m=>fm.value.chapter ? m.topic===fm.value.topic : m.type===view.value))
+const active = computed(()=> book.value?.type || fm.value.type || view.value)
 const filter = ref('')
 const mobile = ref(false)
 const finder = ref(null)
@@ -87,15 +88,17 @@ const heading = computed(()=>home.value?'最近更新':archive.value?(topic.valu
           <button :aria-pressed="!topic" @click="topic=''">全部</button>
           <button v-for="t in topics.filter(t=>entries.some(e=>e.type===view && e.topic===t.name))" :key="t.name" :aria-pressed="topic===t.name" @click="topic=t.name">{{t.name}}</button>
         </div>
-        <a v-if="view==='knowledge' && (!topic||topic==='RL Infra')" class="manual-banner" :href="withBase(manual.url)">
-          <BookOpen/><strong>{{manual.title}}</strong><span>查看目录</span>
-        </a>
+        <template v-if="view==='knowledge'">
+          <a v-for="manual in manuals.filter(m=>!topic||topic===m.topic)" :key="manual.url" class="manual-banner" :href="withBase(manual.url)">
+            <BookOpen/><strong>{{manual.title}}</strong><span>查看目录</span>
+          </a>
+        </template>
         <a class="entry" v-for="e in (home?recent.slice(0,5):matches)" :key="e.url" :href="withBase(e.url)">
           <img :src="art(e.cover||'valley')" width="144" height="90" alt="" loading="lazy">
           <div>
             <h3>{{e.chapter?numberLabel(e.chapter)+'　':''}}{{e.title}}</h3>
             <p>{{e.summary}}</p>
-            <div class="meta"><time :datetime="e.date"><CalendarDays/>{{displayDate(e.date)}}</time><span>{{e.type==='guide'?chapters.length+' 篇系列':sections[e.type]}}</span><span>{{e.type==='guide'?'4 个交互实验':e.topic}}</span></div>
+            <div class="meta"><time :datetime="e.date"><CalendarDays/>{{displayDate(e.date)}}</time><span>{{e.chapters?e.chapters.length+' 篇系列':sections[e.type]}}</span><span>{{e.chapters?'4 个交互实验':e.topic}}</span></div>
           </div>
         </a>
         <div v-if="!matches.length" class="empty">这个分类下还没有文章。<button @click="filter='';topic=''">显示全部</button></div>
@@ -115,7 +118,7 @@ const heading = computed(()=>home.value?'最近更新':archive.value?(topic.valu
         </section>
       </aside>
     </div>
-    <Guide v-else-if="view==='guide'||fm.chapter" :key="page.relativePath"/>
+    <Guide v-else-if="book" :key="page.relativePath" :manual="book"/>
     <Projects v-else-if="view==='projects'"/>
     <section v-else-if="view==='about'" class="about">
       <img :src="art('cat')" width="72" alt="">
